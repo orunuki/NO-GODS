@@ -127,7 +127,7 @@ function column(c,seed,broken=false){let r=rng(seed),top=broken?36:13;ellipse(c,
 function wall(c,seed){let r=rng(seed);ellipse(c,64,74,57,9,"#16221b77");poly(c,[[5,36],[53,15],[118,41],[118,73],[66,96],[5,63]],"#3e4843");poly(c,[[5,36],[53,15],[118,41],[66,64]],"#939385");poly(c,[[5,36],[66,64],[66,96],[5,63]],"#636d61");for(let j=0;j<3;j++){let y=41+j*10;poly(c,[[5,y],[66,y+28],[66,y+30],[5,y+2]],"#3f4b42");poly(c,[[66,y+28],[118,y+5],[118,y+7],[66,y+30]],"#333e39");for(let i=0;i<4;i++){let x=10+i*14+(j%2)*6;rect(c,x,y+(x-5)*.46,2,9,"#3e4842")}}for(let i=0;i<45;i++){let x=10+r()*104,y=36+r()*37;rect(c,x,y,2+r()*3,1,pick(r,["#8c947544","#b4ad8c33","#35423833"]))}for(let i=0;i<16;i++)rect(c,9+r()*49,38+r()*19,3+r()*4,2,"#506a4388")}
 function altar(c){ellipse(c,55,82,43,8,"#17231b88");poly(c,[[13,62],[55,42],[96,62],[96,80],[55,99],[13,80]],"#424d48");poly(c,[[13,62],[55,42],[96,62],[55,81]],"#96998b");poly(c,[[23,57],[55,43],[87,57],[55,72]],"#666f65");poly(c,[[40,20],[55,9],[70,20],[70,53],[55,62],[40,53]],"#555e57");poly(c,[[40,20],[55,29],[55,62],[40,53]],"#7f8878");poly(c,[[40,20],[55,9],[70,20],[55,29]],"#a5a99a");let g=gradient(c,55,25,25,[[0,"#b9cfab99"],[.3,"#94c59b44"],[1,"#94d3ad00"]]);ellipse(c,55,25,25,25,g);poly(c,[[55,17],[61,27],[55,36],[49,27]],"#c2e2bd");poly(c,[[55,19],[58,27],[55,31],[52,27]],"#f0f5cf");for(let i=0;i<10;i++){rect(c,25+i*4,70-i%3,3,1,"#819267")}}
 function torch(c){ellipse(c,18,66,13,4,"#16251d77");rect(c,15,29,5,37,"#4c4135");rect(c,15,34,2,30,"#947251");poly(c,[[10,22],[25,22],[22,35],[14,35]],"#424642");rect(c,12,25,11,2,"#b49360");poly(c,[[13,23],[10,15],[14,8],[17,14],[19,2],[24,12],[26,21],[20,27]],"#d58b41");poly(c,[[16,22],[15,15],[19,10],[22,19],[20,25]],"#f8d48a")}
-function person(c,d,frame,enemy=false){
+function person(c,d,frame,enemy=false,attacking=false){
  // 4 facing directions; feet remain anchored. Deliberate, high-definition pixel sprite.
  const back=d===3||d===1, left=d===2||d===3;
  const sway=frame===1?2:frame===3?-2:0;
@@ -147,8 +147,12 @@ function person(c,d,frame,enemy=false){
  if(!back){poly(c,[[22,13],[32,13],[32,20],[26,23],[21,20]],enemy?"#827969":"#b49b7c");rect(c,27,15,2,2,enemy?"#e78160":"#302e28");rect(c,22,16,2,1,"#434039");rect(c,29,20,3,1,"#76634f")}
  else poly(c,[[17,9],[28,7],[33,12],[30,24],[18,23]],cloak);
  poly(c,[[11,28],[17,27],[19,34],[15,39],[10,36]],cloak);rect(c,13,35,5,5,enemy?"#796257":"#a58b70");
- poly(c,[[29,27],[36,26],[40,36],[35,42],[31,39]],light);rect(c,34,37,6,5,enemy?"#796257":"#a58b70");
- if(!enemy){poly(c,[[37,36],[44,20],[47,18],[46,23],[40,39]],"#b8c4bb");poly(c,[[38,37],[44,21],[44,19],[36,36]],"#e3e3cb");rect(c,34,36,9,2,"#a38c5f");rect(c,36,39,3,5,"#59463a");rect(c,21,38,12,3,"#866d4f");rect(c,25,38,4,3,"#c3aa71")}
+ // During a swing the sword arm and blade are drawn independently in world space.
+ if(!attacking){poly(c,[[29,27],[36,26],[40,36],[35,42],[31,39]],light);rect(c,34,37,6,5,enemy?"#796257":"#a58b70");}
+ if(!enemy){
+  if(!attacking){poly(c,[[37,36],[44,20],[47,18],[46,23],[40,39]],"#b8c4bb");poly(c,[[38,37],[44,21],[44,19],[36,36]],"#e3e3cb");rect(c,34,36,9,2,"#a38c5f");rect(c,36,39,3,5,"#59463a");}
+  rect(c,21,38,12,3,"#866d4f");rect(c,25,38,4,3,"#c3aa71");
+ }
  else{rect(c,37,41,3,12,"#b5ac98");rect(c,36,41,5,2,"#634d43")}
  c.restore();
 }
@@ -172,14 +176,16 @@ function message(s,ms=2600){const m=$("message");m.textContent=s;m.classList.add
 class Ashwood extends Phaser.Scene{
  constructor(){super("Ashwood")}
  create(){
-  sceneRef=this;this.r=rng(92319);this.blocked=new Set();this.terrain=[];this.props=[];this.lights=[];this.enemies=[];this.motes=[];this.hp=5;this.dead=false;this.activated=false;this.playerPos={...START};this.facing=0;this.walkFrame=0;this.attackUntil=0;this.attackStart=0;this.invuln=0;this.lastTime=0;
+  sceneRef=this;this.r=rng(92319);this.blocked=new Set();this.terrain=[];this.props=[];this.lights=[];this.enemies=[];this.motes=[];this.hp=5;this.dead=false;this.activated=false;this.playerPos={...START};this.facing=0;this.walkCycle=0;this.attackUntil=0;this.attackStart=-1;this.attackFacing=0;this.invuln=0;this.lastTime=0;
   this.makeTextures();this.makeWorld();this.makePlayer();
   this.keys=this.input.keyboard.addKeys({up:"W",left:"A",down:"S",right:"D",attack:"SPACE",interact:"E"});
   this.cursors=this.input.keyboard.createCursorKeys();
   this.input.keyboard.addCapture(["SPACE","UP","DOWN","LEFT","RIGHT"]);
-  this.cameras.main.setBackgroundColor("#27362b");this.cameras.main.startFollow(this.follow,true,.15,.15);
+  this.cameras.main.setBackgroundColor("#27362b");this.cameras.main.startFollow(this.follow,true,.42,.42);
   this.resize();this.scale.on("resize",this.resize,this);
   this.effects=this.add.graphics().setDepth(10000);
+  this.swordArm=this.add.graphics().setDepth(10001);
+  this.swingBlade=this.add.image(0,0,"swingBlade").setOrigin(9/68,.5).setVisible(false).setDepth(10002);
   this.atmosphere=this.add.graphics().setDepth(20000);
   this.makeAtmosphere();this.setHealth();
   $("loading").hidden=true;$("death").hidden=true;$("quest").textContent="Seek the forgotten shrine.";
@@ -193,6 +199,18 @@ class Ashwood extends Phaser.Scene{
   texture(this,"column",80,110,c=>column(c,424));texture(this,"brokenColumn",80,110,c=>column(c,983,true));texture(this,"wall",124,96,c=>wall(c,198));texture(this,"altar",110,99,altar);texture(this,"torch",36,72,torch);
   texture(this,"shadow",50,16,c=>{ellipse(c,25,8,22,6,"#121b1877");ellipse(c,25,8,15,4,"#0f181a44")});
   for(let d=0;d<4;d++)for(let f=0;f<4;f++)texture(this,"hero"+d+"_"+f,48,65,c=>person(c,d,f));
+  for(let d=0;d<4;d++)texture(this,"heroAttack"+d,48,65,c=>person(c,d,0,false,true));
+  // A complete sword sprite, pointing right from its grip so it rotates around the hand.
+  texture(this,"swingBlade",68,22,c=>{
+   poly(c,[[15,7],[55,7],[67,11],[55,15],[15,15]],"#303b38");
+   poly(c,[[16,8],[55,8],[65,11],[55,11],[16,11]],"#e2e4d5");
+   poly(c,[[16,11],[65,11],[55,14],[16,14]],"#9daaa4");
+   rect(c,19,9,35,1,"#f9f5de");rect(c,19,12,36,1,"#62726d");
+   rect(c,3,9,14,4,"#493c30");rect(c,3,10,13,1,"#96785a");
+   rect(c,1,8,4,6,"#bc9e66");rect(c,2,9,2,2,"#e6cf92");
+   poly(c,[[14,2],[19,3],[19,19],[14,20],[15,11]],"#a48b58");
+   rect(c,15,4,2,14,"#dfc18b");
+  });
   for(let d=0;d<4;d++)for(let f=0;f<4;f++)texture(this,"hollow"+d+"_"+f,48,65,c=>person(c,d,f,true));
   texture(this,"glow",128,128,c=>{let g=gradient(c,64,64,63,[[0,"#ffcd7388"],[.2,"#dfa45a46"],[.55,"#cf9a421d"],[1,"#a7843800"]]);ellipse(c,64,64,64,64,g)});
   texture(this,"shrineGlow",140,140,c=>{let g=gradient(c,70,70,69,[[0,"#acddad99"],[.25,"#7bac8644"],[.6,"#648e6e22"],[1,"#6b976e00"]]);ellipse(c,70,70,70,70,g)});
@@ -268,7 +286,7 @@ class Ashwood extends Phaser.Scene{
  }
  attack(time){
   if(time<this.attackUntil||this.dead)return;
-  this.attackStart=time;this.attackUntil=time+430;
+  this.attackStart=time;this.attackUntil=time+430;this.attackFacing=this.facing;
   let p=ISO(this.playerPos.x,this.playerPos.y),v=this.lastDir||{x:1,y:.15},angle=Math.atan2(v.y,v.x);this.swingAngle=angle;
   this.cameras.main.shake(90,.0015);
   for(const e of this.enemies){if(e.dead)continue;const ep=ISO(e.pos.x,e.pos.y),dx=ep.x-p.x,dy=ep.y-p.y,range=Math.hypot(dx,dy);
@@ -287,7 +305,7 @@ class Ashwood extends Phaser.Scene{
   else message("Nothing to interact with nearby.",1300)
  }
  setHealth(){$("health-text").textContent=this.hp+" / 5";$("health-fill").style.width=(this.hp*20)+"%"}
- hit(time){if(time<this.invuln||this.dead)return;this.hp--;this.invuln=time+1000;this.setHealth();this.cameras.main.shake(180,.006);this.hero.setTint(0xf38a78);this.time.delayedCall(180,()=>{if(this.hero.active)this.hero.clearTint()});if(this.hp<=0){this.dead=true;$("death").hidden=false;releaseJoy();this.hero.setAngle(65);}}
+ hit(time){if(time<this.invuln||this.dead)return;this.hp--;this.invuln=time+1000;this.setHealth();this.cameras.main.shake(180,.006);this.hero.setTint(0xf38a78);this.time.delayedCall(180,()=>{if(this.hero.active)this.hero.clearTint()});if(this.hp<=0){this.dead=true;$("death").hidden=false;releaseJoy();this.hero.setAngle(65);this.swingBlade.setVisible(false);this.swordArm.clear();this.effects.clear();}}
  update(time,delta){
   if(this.dead)return;
   const dt=Math.min(delta,45)/1000;
@@ -296,13 +314,22 @@ class Ashwood extends Phaser.Scene{
   if(this.keys.right.isDown||this.cursors.right.isDown)vx+=1;
   if(this.keys.up.isDown||this.cursors.up.isDown)vy-=1;
   if(this.keys.down.isDown||this.cursors.down.isDown)vy+=1;
-  let len=Math.hypot(vx,vy),walking=len>.08;
-  if(walking){let norm=Math.max(1,len);vx/=norm;vy/=norm;this.lastDir={x:vx,y:vy};this.facing=this.direction(vx,vy);let g=GRID(vx*107*dt,vy*107*dt);this.move(this.playerPos,g.x,g.y)}
-  let p=ISO(this.playerPos.x,this.playerPos.y),frame=walking?Math.floor(time/115)%4:0;
-  this.hero.setPosition(p.x,p.y+4).setDepth(p.y+4).setTexture("hero"+this.facing+"_"+frame);
+  const len=Math.hypot(vx,vy),moving=len>.10;
+  const previous=ISO(this.playerPos.x,this.playerPos.y);
+  if(moving){
+   // A small dead zone prevents accidental drifting. Outside it, movement is full speed instantly.
+   vx/=len;vy/=len;this.lastDir={x:vx,y:vy};this.facing=this.direction(vx,vy);
+   const g=GRID(vx*150*dt,vy*150*dt);this.move(this.playerPos,g.x,g.y);
+  }
+  const p=ISO(this.playerPos.x,this.playerPos.y);
+  const travel=dist(previous,p),walking=travel>.05;
+  if(walking)this.walkCycle+=travel/12;else this.walkCycle=0;
+  const frame=walking?(Math.floor(this.walkCycle)+1)%4:0;
   this.follow.setPosition(p.x,p.y-22);
   if(input.attack||Phaser.Input.Keyboard.JustDown(this.keys.attack)){input.attack=false;this.attack(time)}
   if(input.interact||Phaser.Input.Keyboard.JustDown(this.keys.interact)){input.interact=false;this.interact()}
+  const swinging=this.attackStart>=0&&time>=this.attackStart&&time<this.attackStart+340;
+  this.hero.setPosition(p.x,p.y+4).setDepth(p.y+4).setTexture(swinging?"heroAttack"+this.attackFacing:"hero"+this.facing+"_"+frame);
   for(const e of this.enemies){
    if(e.dead)continue;
    let ep=ISO(e.pos.x,e.pos.y),dx=p.x-ep.x,dy=p.y-ep.y,d=Math.hypot(dx,dy),ex=0,ey=0;
@@ -316,12 +343,28 @@ class Ashwood extends Phaser.Scene{
    e.sprite.setPosition(ep.x,ep.y+4).setDepth(ep.y+4).setTexture("hollow"+e.facing+"_"+(moving?Math.floor(time/160)%4:0));
   }
   for(const l of this.lights)l.sprite.setAlpha(.64+Math.sin(time*.008+l.phase)*.09+Math.sin(time*.022+l.phase)*.045);
-  this.effects.clear();
-  if(time<this.attackStart+300&&time>=this.attackStart&&this.attackStart>0){
-   let t=(time-this.attackStart)/300,a=this.swingAngle-1.35+2.7*t,r=30+36*Math.sin(Math.PI*t),g=this.effects;
-   g.lineStyle(13,(0xc5b88b),.19*(1-t));g.beginPath();g.arc(p.x,p.y-24,r,a-.8,a+.25);g.strokePath();
-   g.lineStyle(4,0xf7e6b5,.92*(1-t));g.beginPath();g.arc(p.x,p.y-24,r,a-.62,a+.34);g.strokePath();
-   g.lineStyle(1,0xfff4d0,1-t);g.beginPath();g.arc(p.x,p.y-24,r+6,a-.42,a+.24);g.strokePath();
+  this.effects.clear();this.swordArm.clear();this.swingBlade.setVisible(false);
+  if(swinging&&!this.dead){
+   const t=clamp((time-this.attackStart)/340,0,1);
+   // Brief windup, a fast sweeping strike, then follow-through.
+   const phase=t<.14 ? .06*(t/.14) : t<.73 ? .06+.87*(1-Math.pow(1-(t-.14)/.59,2)) : .93+.07*(t-.73)/.27;
+   const angle=this.swingAngle-1.65+3.3*phase;
+   const side=this.attackFacing>=2?-1:1;
+   const shoulder={x:p.x+side*9,y:p.y-31};
+   const hand={x:shoulder.x+Math.cos(angle)*14,y:shoulder.y+Math.sin(angle)*12+3};
+   this.swordArm.setDepth(p.y+5);
+   this.swordArm.lineStyle(8,0x23322e,1);this.swordArm.beginPath();this.swordArm.moveTo(shoulder.x,shoulder.y);this.swordArm.lineTo(hand.x,hand.y);this.swordArm.strokePath();
+   this.swordArm.lineStyle(5,0x626f62,1);this.swordArm.beginPath();this.swordArm.moveTo(shoulder.x,shoulder.y);this.swordArm.lineTo(hand.x,hand.y);this.swordArm.strokePath();
+   this.swordArm.fillStyle(0xa58b70,1);this.swordArm.fillRect(Math.round(hand.x-3),Math.round(hand.y-3),6,6);
+   this.swingBlade.setPosition(hand.x,hand.y).setRotation(angle).setDepth(p.y+6).setVisible(true);
+   // A distinct luminous trail behind the actual rotating blade.
+   const g=this.effects,trail=Math.min(1.1,3.3*phase),alpha=Math.sin(Math.PI*t)*.88;
+   if(trail>.04&&alpha>.02){
+    g.setDepth(p.y+7);
+    g.lineStyle(12,0xd5c6a0,.22*alpha);g.beginPath();g.arc(shoulder.x,shoulder.y+3,65,angle-trail,angle);g.strokePath();
+    g.lineStyle(4,0xf7e6b5,alpha);g.beginPath();g.arc(shoulder.x,shoulder.y+3,68,angle-trail*.92,angle);g.strokePath();
+    g.lineStyle(1,0xfff4d0,alpha);g.beginPath();g.arc(shoulder.x,shoulder.y+3,73,angle-trail*.8,angle);g.strokePath();
+   }
   }
   this.atmosphere.clear();
   for(const m of this.motes){m.x+=Math.sin(time*.001+m.a)*dt*m.v;m.y-=dt*2.2;if(m.y<250)m.y+=350;let a=.13+(.5+.5*Math.sin(time*.002+m.a))*.4;this.atmosphere.fillStyle(0xd8dfb7,a);this.atmosphere.fillRect(Math.round(m.x),Math.round(m.y),2,2)}
