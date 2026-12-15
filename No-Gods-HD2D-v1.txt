@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#111a16">
+<title>No Gods • Jemonel</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a16;color:#e9dfc8;touch-action:none;overscroll-behavior:none;font-family:Georgia,"Times New Roman",serif;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;overflow:hidden}#game canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 36%,rgba(8,12,15,.10) 67%,rgba(5,9,12,.52) 100%);box-shadow:inset 0 0 90px #10161366}
+#hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#hero-hud{padding:10px 13px 12px;background:linear-gradient(120deg,#17201de8,#17201da8);border:1px solid #a18b5d80;box-shadow:0 4px 20px #0005;min-width:142px;border-radius:3px}
+.wordmark{font-size:19px;letter-spacing:4px;font-weight:700;color:#e9ddba;line-height:1.2;text-shadow:0 2px #141810}
+#health-label{display:flex;justify-content:space-between;margin-top:9px;font:10px system-ui,sans-serif;letter-spacing:1.1px;color:#d5c4a5}
+#health{height:7px;margin-top:4px;background:#101716;border:1px solid #977456b3}
+#health-fill{height:100%;width:100%;background:linear-gradient(90deg,#873e42,#c67858);transition:width .18s}
+#objective{max-width:55%;background:linear-gradient(90deg,#19241dd9,#19241d89);border-left:2px solid #ba9b67;padding:9px 12px;text-shadow:0 1px 3px #000}
+#place{font-size:11px;letter-spacing:1.7px;color:#d0b786;text-transform:uppercase}
+#quest{font-size:13px;line-height:1.35;margin-top:4px}
+#message{position:fixed;top:22%;left:50%;transform:translateX(-50%);width:min(90%,390px);padding:11px 15px;background:#141e1deb;border:1px solid #a48b5f;border-radius:3px;color:#ede1c5;text-align:center;font-size:14px;line-height:1.5;opacity:0;transition:opacity .3s;pointer-events:none}
+#message.show{opacity:1}
+#controls{position:fixed;inset:0;pointer-events:none}
+#joystick{position:absolute;bottom:max(29px,calc(env(safe-area-inset-bottom) + 15px));left:max(22px,calc(env(safe-area-inset-left) + 12px));width:116px;height:116px;border:1px solid #b7a58180;border-radius:50%;background:radial-gradient(circle,#84908018,#0f181cad);box-shadow:0 0 0 5px #151b1b40,inset 0 0 22px #181e18a1;pointer-events:auto;touch-action:none}
+#joystick::before,#joystick::after{content:"";position:absolute;background:#ac9c6d3a;pointer-events:none}
+#joystick::before{width:1px;height:80%;left:50%;top:10%}#joystick::after{height:1px;width:80%;left:10%;top:50%}
+#stick{position:absolute;width:50px;height:50px;left:calc(50% - 25px);top:calc(50% - 25px);border-radius:50%;background:radial-gradient(circle at 38% 25%,#b1a1858a,#3b4941c7 62%,#182521dc);border:1px solid #c8b58ab3;box-shadow:0 3px 9px #0008;pointer-events:none;z-index:1}
+#actions{position:absolute;bottom:max(29px,calc(env(safe-area-inset-bottom) + 15px));right:max(19px,calc(env(safe-area-inset-right) + 9px));display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
+.control{display:grid;place-items:center;width:67px;height:67px;border-radius:50%;border:1px solid #b8a378b3;color:#eee2c5;background:radial-gradient(circle at 40% 25%,#5a6553c7,#1b2723ee 69%);box-shadow:0 0 0 4px #15201c44,0 5px 12px #0007;touch-action:none;cursor:pointer;padding:0;font-family:inherit}
+.control:active,.control.active{background:#88744f;transform:scale(.95)}
+.control svg{width:29px;height:29px;stroke:#eadfbf;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#interact{width:49px;height:49px;transform:translateY(-36px)}#interact:active{transform:translateY(-36px) scale(.95)}#interact svg{width:24px;height:24px}
+#hint{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#ddd0acb0;font-size:10px;letter-spacing:1px;white-space:nowrap;text-shadow:0 1px 4px #000;pointer-events:none}
+#loading,#death{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,#26352b,#111a16 70%);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;z-index:10}
+#loading h1,#death h2{font-size:clamp(31px,10vw,68px);letter-spacing:.18em;margin:0;color:#e6d6ac;font-weight:400;text-shadow:0 3px #111a15}
+#loading p,#death p{font-size:14px;letter-spacing:.12em;color:#b2aa94;margin:14px 0 0}
+#death{background:#101716df;z-index:9}#death h2{font-size:clamp(28px,7vw,52px)}#respawn{margin-top:26px;font:15px Georgia,serif;letter-spacing:1px;color:#e8dfc3;background:#394538;border:1px solid #b6a06a;padding:12px 23px;border-radius:3px;cursor:pointer}
+[hidden]{display:none!important}
+@media (hover:hover) and (pointer:fine){#joystick,#actions{opacity:.65}#joystick:hover,#actions:hover{opacity:1}}
+@media(max-width:380px){#hero-hud{min-width:120px;padding:8px}.wordmark{font-size:16px;letter-spacing:3px}#quest{font-size:12px}#joystick{width:100px;height:100px}.control{width:60px;height:60px}#interact{width:45px;height:45px}}
+</style>
+</head>
+<body>
+<div id="game" aria-label="No Gods game"></div><div id="vignette"></div>
+<div id="hud">
+ <div id="hero-hud"><div class="wordmark">NO GODS</div><div id="health-label"><span>VITALITY</span><span id="health-text">5 / 5</span></div><div id="health"><div id="health-fill"></div></div></div>
+ <div id="objective"><div id="place">The Ashwood</div><div id="quest">Seek the forgotten shrine.</div></div>
+</div>
+<div id="message" role="status"></div>
+<div id="controls">
+ <div id="joystick" aria-label="Movement joystick"><div id="stick"></div></div>
+ <div id="actions">
+  <button class="control" id="interact" type="button" aria-label="Interact"><svg viewBox="0 0 32 32"><path d="M16 4 27 16 16 28 5 16Z"/><path d="M16 10v12M10 16h12"/></svg></button>
+  <button class="control" id="attack" type="button" aria-label="Sword attack"><svg viewBox="0 0 36 36"><path d="M10 26 27 9 31 5 30 13 14 29M7 21l9 9M11 28l-5 5-3-3 5-5"/></svg></button>
+ </div>
+ <div id="hint">WASD / ARROWS · SPACE · E</div>
+</div>
+<div id="loading"><h1>NO GODS</h1><p id="load-text">Entering the Ashwood…</p></div>
+<div id="death" hidden><h2>Fallen</h2><p>The Ashwood awaits.</p><button id="respawn" type="button">Rise again</button></div>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+<script>
+"use strict";
+// NO GODS — Original dark fantasy prototype. Phaser 3, no separate art assets.
+// Terrain and all sprite artwork are procedurally drawn JavaScript canvas textures.
+const $=id=>document.getElementById(id);
+const N=36, TW=80, TH=40, HALF_W=TW/2, HALF_H=TH/2;
+const START={x:18,y:19}, SHRINE={x:19,y:15};
+const ISO=(x,y)=>({x:(x-y)*HALF_W,y:(x+y)*HALF_H});
+const GRID=(x,y)=>({x:(x/HALF_W+y/HALF_H)/2,y:(y/HALF_H-x/HALF_W)/2});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function pick(r,a){return a[Math.floor(r()*a.length)]}
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
+function poly(c,pts,col){c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill()}
+function ellipse(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+function gradient(c,x,y,r,stops){let g=c.createRadialGradient(x,y,0,x,y,r);for(const s of stops)g.addColorStop(s[0],s[1]);return g}
+function texture(scene,key,w,h,draw){let t=scene.textures.createCanvas(key,w,h);let c=t.getContext();c.imageSmoothingEnabled=false;draw(c);t.refresh();return key}
+function tile(c,type,seed){
+ const r=rng(seed), diamond=[[40,0],[80,20],[40,40],[0,20]];
+ const pal={grass:["#3e4f35","#43533a","#49583e","#334632"],moss:["#46533c","#404e39","#4b5940"],dirt:["#655a46","#5b5240","#6d6049"],water:["#354e4c","#314846","#3a5551"],stone:["#5b6158","#515a52","#65685a"],bridge:["#6e604b","#796a51"]};
+ c.save();c.beginPath();diamond.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ rect(c,0,0,80,40,pick(r,pal[type]));
+ for(let i=0;i<170;i++){
+  let x=r()*80,y=r()*40, w=1+Math.floor(r()*4),h=1+Math.floor(r()*2);
+  let colors=type==="water"?["#56716a44","#82958a40","#203c4044"]:type==="dirt"?["#84735a70","#403d3260","#b09a6c48"]:type==="stone"?["#898d7850","#3c453d80","#a2a18a30"]:["#70815b55","#263a2d60","#a3a17828","#58674777"];
+  rect(c,x,y,w,h,pick(r,colors));
+ }
+ if(type==="grass"||type==="moss"){for(let i=0;i<25;i++){let x=Math.floor(r()*80),y=Math.floor(r()*40);rect(c,x,y-2,1,3,"#85906060");rect(c,x+1,y-1,1,1,"#a2a37a55")}}
+ if(type==="water"){for(let i=0;i<13;i++){let x=r()*79,y=r()*39;rect(c,x,y,4+r()*11,1,pick(r,["#71888085","#91a99b67","#213b4088"]));if(r()>.6)rect(c,x+3,y+1,3,1,"#a1ae9650")}}
+ if(type==="stone"){for(let y=7;y<40;y+=8){rect(c,0,y,80,1,"#323e37a0");for(let x=6+(y%16)*1.4;x<80;x+=15)rect(c,x,y-7,1,7,"#39453d88")}}
+ if(type==="bridge"){for(let y=4;y<40;y+=5){rect(c,0,y,80,1,"#392e25");rect(c,0,y+1,80,1,"#9d856044")}for(let i=0;i<7;i++)rect(c,12+i*9,9+(i%2)*10,2,2,"#3f352b")}
+ c.restore();
+}
+// Hand-built pixel clusters with subdued, natural palettes.
+function leaves(c,r,x,y,rx,ry,pal,amount){
+ for(let i=0;i<amount;i++){let a=r()*Math.PI*2,k=Math.sqrt(r()),px=x+Math.cos(a)*rx*k,py=y+Math.sin(a)*ry*k;let w=3+r()*9,h=2+r()*6;
+  poly(c,[[px-w,py],[px-w*.5,py-h],[px+w*.5,py-h],[px+w,py],[px+w*.5,py+h],[px-w*.5,py+h]],pick(r,pal));
+  if(r()<.25)rect(c,px-w*.5,py-h,w*.7,1,"#d1cb812d");
+ }
+}
+function tree(c,seed,kind){
+ const r=rng(seed);let p=kind===1?["#334633","#40543a","#536644","#68754a","#7a8050"]:kind===2?["#32433a","#45574b","#586b53","#65785e","#81856a"]:["#2c4031","#3b5238","#50633e","#677649","#778053"];
+ ellipse(c,55,157,40,9,"#16241c66");ellipse(c,52,156,22,6,"#14201a88");
+ poly(c,[[46,157],[43,127],[45,97],[39,77],[45,62],[56,72],[62,105],[59,147],[65,157]],"#433d31");
+ poly(c,[[46,156],[48,109],[48,79],[51,74],[54,125],[54,153]],"#766451");rect(c,55,120,3,29,"#554a37");
+ poly(c,[[44,143],[34,154],[18,157],[42,156],[51,150]],"#625644");
+ poly(c,[[54,148],[72,157],[91,157],[70,151],[59,142]],"#534a3b");
+ poly(c,[[48,108],[30,88],[14,82],[22,77],[41,83],[54,93]],"#544737");
+ poly(c,[[55,104],[71,76],[89,64],[96,65],[80,81],[62,115]],"#514635");
+ if(kind===2){ // tapered conifer
+  for(let j=0;j<5;j++){let y=20+j*21,w=12+j*8;poly(c,[[54,y-17],[54-w,y+14],[54-w*.5,y+15],[54,y+25],[54+w*.5,y+15],[54+w,y+14]],p[0]);leaves(c,r,53,y+8,w*.65,10,p.slice(1),72)}
+ }else{
+  poly(c,[[7,82],[1,56],[13,32],[30,24],[42,6],[64,5],[77,19],[99,26],[108,49],[104,78],[88,99],[62,110],[35,104],[15,96]],p[0]);
+  leaves(c,r,54,73,45,29,[p[0],p[1],p[1],p[2]],175);
+  leaves(c,r,31,47,25,21,[p[1],p[2],p[2],p[3]],125);
+  leaves(c,r,68,40,29,26,[p[1],p[2],p[3],p[4]],150);
+  leaves(c,r,56,24,19,17,[p[2],p[3],p[3],p[4]],76);
+ }
+ for(let i=0;i<13;i++){let x=46+r()*13,y=116+r()*32;rect(c,x,y,1,2+r()*5,pick(r,["#92795c55","#211d2280","#aa937840"]))}
+}
+function shrub(c,seed){let r=rng(seed);ellipse(c,37,29,29,6,"#19271c65");leaves(c,r,37,21,28,10,["#293e2b","#364c32","#496543","#59764c"],105);leaves(c,r,30,14,23,9,["#466041","#5a704c","#718052","#849060"],70);for(let i=0;i<7;i++){let x=12+r()*48,y=10+r()*15;if(r()>.3){rect(c,x,y,2,2,"#ab9464");rect(c,x,y,1,1,"#cbba85")}}}
+function grasses(c,seed){let r=rng(seed);ellipse(c,26,27,22,3,"#16261a44");for(let i=0;i<34;i++){let x=5+r()*42,y=20+r()*8,h=5+r()*17,b=(r()-.5)*10;poly(c,[[x,y],[x-2,y-3],[x+b,y-h],[x+1,y-4]],pick(r,["#455d39","#536a40","#697c4c","#85915a","#354b35"]))}}
+function rock(c,seed){let r=rng(seed);ellipse(c,29,30,27,6,"#16211c66");poly(c,[[4,25],[8,11],[20,5],[38,3],[49,11],[55,25],[42,31],[17,31]],"#3c4641");poly(c,[[8,11],[20,5],[38,3],[49,11],[40,20],[18,18]],"#697068");poly(c,[[18,18],[40,20],[42,31],[17,31],[4,25]],"#535b55");for(let i=0;i<40;i++){let x=10+r()*38,y=11+r()*14;rect(c,x,y,2+r()*4,1,pick(r,["#92948344","#353e39aa","#77805488"]))}poly(c,[[8,12],[13,10],[19,11],[21,15],[14,16]],"#697d4e")}
+function column(c,seed,broken=false){let r=rng(seed),top=broken?36:13;ellipse(c,40,101,34,8,"#17221e88");poly(c,[[8,87],[41,73],[72,87],[72,99],[41,110],[8,99]],"#424b46");poly(c,[[8,87],[41,73],[72,87],[41,101]],"#85877a");poly(c,[[25,top],[44,top-9],[61,top],[61,87],[43,97],[25,87]],"#515a54");poly(c,[[25,top],[44,top-9],[61,top],[43,top+10]],"#a0a095");poly(c,[[25,top],[43,top+10],[43,97],[25,87]],"#788074");for(let y=top+16;y<87;y+=15){rect(c,25,y,18,2,"#343f3a");rect(c,43,y+9,18,1,"#333e38");rect(c,26,y-1,16,1,"#9b9c87");}for(let i=0;i<45;i++){let x=26+r()*33,y=top+7+r()*(84-top);rect(c,x,y,1+r()*3,1,pick(r,["#303a3444","#b4ad8d4d","#77905a66"]))}poly(c,[[25,87],[43,97],[48,93],[47,101],[35,101],[23,94]],"#536b42")}
+function wall(c,seed){let r=rng(seed);ellipse(c,64,74,57,9,"#16221b77");poly(c,[[5,36],[53,15],[118,41],[118,73],[66,96],[5,63]],"#3e4843");poly(c,[[5,36],[53,15],[118,41],[66,64]],"#939385");poly(c,[[5,36],[66,64],[66,96],[5,63]],"#636d61");for(let j=0;j<3;j++){let y=41+j*10;poly(c,[[5,y],[66,y+28],[66,y+30],[5,y+2]],"#3f4b42");poly(c,[[66,y+28],[118,y+5],[118,y+7],[66,y+30]],"#333e39");for(let i=0;i<4;i++){let x=10+i*14+(j%2)*6;rect(c,x,y+(x-5)*.46,2,9,"#3e4842")}}for(let i=0;i<45;i++){let x=10+r()*104,y=36+r()*37;rect(c,x,y,2+r()*3,1,pick(r,["#8c947544","#b4ad8c33","#35423833"]))}for(let i=0;i<16;i++)rect(c,9+r()*49,38+r()*19,3+r()*4,2,"#506a4388")}
+function altar(c){ellipse(c,55,82,43,8,"#17231b88");poly(c,[[13,62],[55,42],[96,62],[96,80],[55,99],[13,80]],"#424d48");poly(c,[[13,62],[55,42],[96,62],[55,81]],"#96998b");poly(c,[[23,57],[55,43],[87,57],[55,72]],"#666f65");poly(c,[[40,20],[55,9],[70,20],[70,53],[55,62],[40,53]],"#555e57");poly(c,[[40,20],[55,29],[55,62],[40,53]],"#7f8878");poly(c,[[40,20],[55,9],[70,20],[55,29]],"#a5a99a");let g=gradient(c,55,25,25,[[0,"#b9cfab99"],[.3,"#94c59b44"],[1,"#94d3ad00"]]);ellipse(c,55,25,25,25,g);poly(c,[[55,17],[61,27],[55,36],[49,27]],"#c2e2bd");poly(c,[[55,19],[58,27],[55,31],[52,27]],"#f0f5cf");for(let i=0;i<10;i++){rect(c,25+i*4,70-i%3,3,1,"#819267")}}
+function torch(c){ellipse(c,18,66,13,4,"#16251d77");rect(c,15,29,5,37,"#4c4135");rect(c,15,34,2,30,"#947251");poly(c,[[10,22],[25,22],[22,35],[14,35]],"#424642");rect(c,12,25,11,2,"#b49360");poly(c,[[13,23],[10,15],[14,8],[17,14],[19,2],[24,12],[26,21],[20,27]],"#d58b41");poly(c,[[16,22],[15,15],[19,10],[22,19],[20,25]],"#f8d48a")}
+function person(c,d,frame,enemy=false){
+ // 4 facing directions; feet remain anchored. Deliberate, high-definition pixel sprite.
+ const back=d===3||d===1, left=d===2||d===3;
+ const sway=frame===1?2:frame===3?-2:0;
+ c.save();if(left){c.translate(48,0);c.scale(-1,1)}
+ ellipse(c,24,60,17,5,"#101b1677");
+ let cloak=enemy?"#65504b":"#3b4742", light=enemy?"#87665a":"#626f62",dark=enemy?"#382e2b":"#23322e";
+ poly(c,[[17,20],[30,20],[35,34],[39+sway,51],[31,58],[16,56],[8-sway,49],[12,34]],dark);
+ poly(c,[[17,23],[28,22],[34,37],[35+sway,51],[26,55],[16,52],[12,45]],cloak);
+ poly(c,[[17,25],[22,32],[19,49],[14,47],[13,36]],light);
+ rect(c,22,35,3,16,dark);rect(c,29,41,2,11,light);
+ const step=frame===1?3:frame===3?-3:0;
+ rect(c,17,48,7,10+step,"#3b3430");rect(c,27,48,7,10-step,"#3b3430");
+ rect(c,16,57+step,9,5,"#201e1d");rect(c,27,57-step,9,5,"#201e1d");rect(c,17,57+step,6,1,"#80705b");
+ // hood and face
+ poly(c,[[13,10],[17,5],[28,3],[35,10],[36,18],[30,25],[17,25],[12,19]],dark);
+ poly(c,[[15,9],[19,5],[27,5],[32,10],[29,15],[18,15],[14,19]],light);
+ if(!back){poly(c,[[22,13],[32,13],[32,20],[26,23],[21,20]],enemy?"#827969":"#b49b7c");rect(c,27,15,2,2,enemy?"#e78160":"#302e28");rect(c,22,16,2,1,"#434039");rect(c,29,20,3,1,"#76634f")}
+ else poly(c,[[17,9],[28,7],[33,12],[30,24],[18,23]],cloak);
+ poly(c,[[11,28],[17,27],[19,34],[15,39],[10,36]],cloak);rect(c,13,35,5,5,enemy?"#796257":"#a58b70");
+ poly(c,[[29,27],[36,26],[40,36],[35,42],[31,39]],light);rect(c,34,37,6,5,enemy?"#796257":"#a58b70");
+ if(!enemy){poly(c,[[37,36],[44,20],[47,18],[46,23],[40,39]],"#b8c4bb");poly(c,[[38,37],[44,21],[44,19],[36,36]],"#e3e3cb");rect(c,34,36,9,2,"#a38c5f");rect(c,36,39,3,5,"#59463a");rect(c,21,38,12,3,"#866d4f");rect(c,25,38,4,3,"#c3aa71")}
+ else{rect(c,37,41,3,12,"#b5ac98");rect(c,36,41,5,2,"#634d43")}
+ c.restore();
+}
+
+let sceneRef=null;
+const input={x:0,y:0,attack:false,interact:false};
+let joyId=null;
+const joy=$("joystick"),stick=$("stick");
+function updateJoy(e){let b=joy.getBoundingClientRect(),x=e.clientX-(b.left+b.width/2),y=e.clientY-(b.top+b.height/2);let m=Math.hypot(x,y),max=b.width*.31,scale=m>max?max/m:1;x*=scale;y*=scale;stick.style.transform="translate("+x+"px,"+y+"px)";input.x=x/max;input.y=y/max}
+joy.addEventListener("pointerdown",e=>{if(joyId!==null)return;e.preventDefault();joyId=e.pointerId;joy.setPointerCapture(e.pointerId);updateJoy(e)});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)updateJoy(e)});
+function releaseJoy(e){if(e&&e.pointerId!==joyId)return;joyId=null;input.x=input.y=0;stick.style.transform="translate(0px,0px)"}
+for(const ev of ["pointerup","pointercancel","lostpointercapture"])joy.addEventListener(ev,releaseJoy);
+function control(id,flag){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();input[flag]=true;b.classList.add("active")});for(const ev of ["pointerup","pointercancel","pointerleave"])b.addEventListener(ev,()=>b.classList.remove("active"));b.addEventListener("click",e=>{if(e.detail===0)input[flag]=true})}
+control("attack","attack");control("interact","interact");
+window.addEventListener("blur",()=>{releaseJoy();input.attack=input.interact=false});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){releaseJoy();input.attack=input.interact=false}});
+if(matchMedia("(pointer:coarse)").matches)$("hint").textContent="Move · Interact · Strike";
+let msgTimer;
+function message(s,ms=2600){const m=$("message");m.textContent=s;m.classList.add("show");clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.remove("show"),ms)}
+class Ashwood extends Phaser.Scene{
+ constructor(){super("Ashwood")}
+ create(){
+  sceneRef=this;this.r=rng(92319);this.blocked=new Set();this.terrain=[];this.props=[];this.lights=[];this.enemies=[];this.motes=[];this.hp=5;this.dead=false;this.activated=false;this.playerPos={...START};this.facing=0;this.walkFrame=0;this.attackUntil=0;this.attackStart=0;this.invuln=0;this.lastTime=0;
+  this.makeTextures();this.makeWorld();this.makePlayer();
+  this.keys=this.input.keyboard.addKeys({up:"W",left:"A",down:"S",right:"D",attack:"SPACE",interact:"E"});
+  this.cursors=this.input.keyboard.createCursorKeys();
+  this.input.keyboard.addCapture(["SPACE","UP","DOWN","LEFT","RIGHT"]);
+  this.cameras.main.setBackgroundColor("#27362b");this.cameras.main.startFollow(this.follow,true,.15,.15);
+  this.resize();this.scale.on("resize",this.resize,this);
+  this.effects=this.add.graphics().setDepth(10000);
+  this.atmosphere=this.add.graphics().setDepth(20000);
+  this.makeAtmosphere();this.setHealth();
+  $("loading").hidden=true;$("death").hidden=true;$("quest").textContent="Seek the forgotten shrine.";
+  message("The Ashwood — you awaken beneath the ancient trees.",3300);
+  this.events.once("shutdown",()=>this.scale.off("resize",this.resize,this));
+ }
+ makeTextures(){
+  for(const type of ["grass","moss","dirt","water","stone","bridge"])for(let v=0;v<6;v++)texture(this,type+v,80,40,c=>tile(c,type,50+v*733+type.length*19));
+  for(let v=0;v<6;v++)texture(this,"tree"+v,110,166,c=>tree(c,364+v*437,v%3));
+  for(let v=0;v<4;v++){texture(this,"bush"+v,74,36,c=>shrub(c,391+v*55));texture(this,"grassProp"+v,52,32,c=>grasses(c,168+v*65));texture(this,"rock"+v,58,36,c=>rock(c,18+v*222))}
+  texture(this,"column",80,110,c=>column(c,424));texture(this,"brokenColumn",80,110,c=>column(c,983,true));texture(this,"wall",124,96,c=>wall(c,198));texture(this,"altar",110,99,altar);texture(this,"torch",36,72,torch);
+  texture(this,"shadow",50,16,c=>{ellipse(c,25,8,22,6,"#121b1877");ellipse(c,25,8,15,4,"#0f181a44")});
+  for(let d=0;d<4;d++)for(let f=0;f<4;f++)texture(this,"hero"+d+"_"+f,48,65,c=>person(c,d,f));
+  for(let d=0;d<4;d++)for(let f=0;f<4;f++)texture(this,"hollow"+d+"_"+f,48,65,c=>person(c,d,f,true));
+  texture(this,"glow",128,128,c=>{let g=gradient(c,64,64,63,[[0,"#ffcd7388"],[.2,"#dfa45a46"],[.55,"#cf9a421d"],[1,"#a7843800"]]);ellipse(c,64,64,64,64,g)});
+  texture(this,"shrineGlow",140,140,c=>{let g=gradient(c,70,70,69,[[0,"#acddad99"],[.25,"#7bac8644"],[.6,"#648e6e22"],[1,"#6b976e00"]]);ellipse(c,70,70,70,70,g)});
+  texture(this,"lightRay",360,230,c=>{let g=c.createLinearGradient(0,0,290,230);g.addColorStop(0,"#c9d3a018");g.addColorStop(.42,"#dbe0ac13");g.addColorStop(1,"#d5dbb400");poly(c,[[10,0],[77,0],[355,230],[251,230]],g);poly(c,[[104,0],[126,0],[360,153],[360,210]],"#e9edbf09")});
+ }
+ key(x,y){return x+","+y}
+ addProp(key,gx,gy,scale=1,block=false,flip=false){
+  let p=ISO(gx,gy),s=this.add.image(p.x,p.y+4,key).setOrigin(.5,1).setScale(scale).setDepth(p.y+3).setFlipX(flip);
+  this.props.push(s);if(block)this.blocked.add(this.key(Math.round(gx),Math.round(gy)));return s;
+ }
+ makeWorld(){
+  let r=this.r;
+  // An irregular open woodland with a stream, gravel path, stone ruins and bridge.
+  for(let y=0;y<N;y++){this.terrain[y]=[];for(let x=0;x<N;x++){
+    let stream=8+Math.round(Math.sin(y*.23)*2),road=19+Math.round(Math.sin(x*.19)*2);
+    let water=Math.abs(x-stream)<=1,bridge=water&&Math.abs(y-road)<=1;
+    let ruin=x>=15&&x<=22&&y>=12&&y<=16;
+    let path=Math.abs(y-road)<=1||(x>=17&&x<=19&&y>=16&&y<=19);
+    let t=bridge?"bridge":water?"water":ruin?"stone":path?"dirt":r()<.27?"moss":"grass";
+    this.terrain[y][x]=t;
+    if(water&&!bridge)this.blocked.add(this.key(x,y));
+    let p=ISO(x,y),tile=this.add.image(p.x,p.y,t+Math.floor(r()*6)).setDepth(-10000+y*N+x);
+    if(t==="water"){tile.setTint(0xe1eee7);if(r()<.09)this.tweens.add({targets:tile,alpha:.87,duration:1600+r()*900,yoyo:true,repeat:-1,delay:r()*1800})}
+  }}
+  // Depth-sorted natural objects. Keep paths, shrine and starting clearing traversable.
+  for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+   let t=this.terrain[y][x],edge=x<3||y<3||x>N-4||y>N-4;
+   if(t!=="grass"&&t!=="moss")continue;
+   let nearStart=Math.hypot(x-START.x,y-START.y)<2.3;
+   let f=r(),variant=Math.floor(r()*4),jx=(r()-.5)*.32,jy=(r()-.5)*.32;
+   if(!nearStart&&(edge?r()<.56:f<.105)){this.addProp("tree"+Math.floor(r()*6),x,y,.75+r()*.40,true,r()<.5)}
+   else if(f<.21)this.addProp("bush"+variant,x+jx,y+jy,.75+r()*.40,false,r()<.5);
+   else if(f<.48)this.addProp("grassProp"+variant,x+jx,y+jy,.72+r()*.48,false,r()<.5);
+   else if(f<.51&&!nearStart)this.addProp("rock"+variant,x,y,.72+r()*.32,true,r()<.5);
+  }
+  // Distinct handcrafted ruins near the starting viewpoint.
+  for(const p of [[15,12],[17,12],[21,12],[21,15],[15,15]])this.addProp(p[0]===17?"brokenColumn":"column",p[0],p[1],.88,true);
+  this.addProp("wall",16,13,.78,true);this.addProp("wall",20,13,.78,true,true);
+  this.addProp("altar",SHRINE.x,SHRINE.y,.96,true);
+  this.addProp("brokenColumn",17,16,.76,true);this.addProp("rock1",20,16,.8,true);
+  this.makeTorch(17,18);this.makeTorch(19,18);
+  let p=ISO(SHRINE.x,SHRINE.y);this.shrineLight=this.add.image(p.x,p.y-39,"shrineGlow").setAlpha(.75).setScale(1.15).setDepth(18000).setBlendMode(Phaser.BlendModes.ADD);
+  this.tweens.add({targets:this.shrineLight,alpha:.38,scale:1.35,duration:2000,yoyo:true,repeat:-1});
+  this.addProp("tree3",15.8,20,1.16,true);
+  this.addProp("tree4",21,20.8,1.02,true);
+  this.addProp("grassProp1",18.7,20.5,1.05);
+  for(const [x,y] of [[22,18],[20,23],[13,21],[24,13],[11,13]])this.makeEnemy(x,y);
+  // A few visible pools of filtered light over the forest canopy.
+  for(const [x,y] of [[16,15],[22,20],[12,19],[24,14]]){
+    let p=ISO(x,y);this.add.image(p.x-90,p.y-95,"lightRay").setOrigin(.5,.5).setDepth(19900).setAlpha(.75).setAngle(-8)
+  }
+ }
+ makeTorch(x,y){let p=ISO(x,y);this.addProp("torch",x,y,.9,false);let light=this.add.image(p.x,p.y-44,"glow").setScale(1.25).setAlpha(.7).setDepth(18001).setBlendMode(Phaser.BlendModes.ADD);this.lights.push({sprite:light,phase:this.r()*100})}
+ makePlayer(){
+  let p=ISO(this.playerPos.x,this.playerPos.y);this.hero=this.add.image(p.x,p.y+4,"hero0_0").setOrigin(.5,1).setScale(.97).setDepth(p.y+4);
+  this.follow=this.add.zone(p.x,p.y-20,1,1);
+ }
+ makeEnemy(x,y){if(!this.walkable(x,y))return;let p=ISO(x,y),sprite=this.add.image(p.x,p.y+4,"hollow0_0").setOrigin(.5,1).setScale(.89).setDepth(p.y+4);this.enemies.push({pos:{x,y},home:{x,y},sprite,hp:2,phase:this.r()*7,nextHit:0,stun:0,facing:0,dead:false})}
+ makeAtmosphere(){
+  for(let i=0;i<45;i++){let x=13+this.r()*12,y=12+this.r()*13,p=ISO(x,y);this.motes.push({x:p.x,y:p.y-10-this.r()*100,a:this.r()*6.28,v:4+this.r()*7})}
+ }
+ resize(){let w=this.scale.width,h=this.scale.height;this.cameras.main.setZoom(clamp(Math.min(w/360,h/410),.9,1.55))}
+ walkable(x,y){
+  // Cells are centered on integer coordinates. Sample around the character's feet.
+  if(x<1.1||y<1.1||x>N-2.1||y>N-2.1)return false;
+  for(const [dx,dy] of [[0,0],[.17,0],[-.17,0],[0,.17],[0,-.17]])if(this.blocked.has(this.key(Math.round(x+dx),Math.round(y+dy))))return false;
+  return true;
+ }
+ move(pos,dx,dy){let nx=pos.x+dx,ny=pos.y+dy;if(this.walkable(nx,ny)){pos.x=nx;pos.y=ny;return}if(this.walkable(nx,pos.y))pos.x=nx;if(this.walkable(pos.x,ny))pos.y=ny}
+ direction(dx,dy){ // 0 down-right, 1 up-right, 2 down-left, 3 up-left
+  if(Math.abs(dx)<.001&&Math.abs(dy)<.001)return this.facing;
+  return dx>=0?(dy>=0?0:1):(dy>=0?2:3)
+ }
+ attack(time){
+  if(time<this.attackUntil||this.dead)return;
+  this.attackStart=time;this.attackUntil=time+430;
+  let p=ISO(this.playerPos.x,this.playerPos.y),v=this.lastDir||{x:1,y:.15},angle=Math.atan2(v.y,v.x);this.swingAngle=angle;
+  this.cameras.main.shake(90,.0015);
+  for(const e of this.enemies){if(e.dead)continue;const ep=ISO(e.pos.x,e.pos.y),dx=ep.x-p.x,dy=ep.y-p.y,range=Math.hypot(dx,dy);
+   let dot=(dx*Math.cos(angle)+dy*Math.sin(angle))/(range||1);
+   if(range<82&&(dot>-.1||range<29)){
+    e.hp--;e.stun=time+430;e.sprite.setTint(0xffb8a0);this.time.delayedCall(145,()=>{if(!e.dead)e.sprite.clearTint()});
+    let g=GRID(dx/(range||1)*23,dy/(range||1)*23);this.move(e.pos,g.x,g.y);
+    if(e.hp<=0){e.dead=true;this.tweens.add({targets:e.sprite,alpha:0,angle:12,y:"+=6",duration:350,onComplete:()=>e.sprite.destroy()});this.hp=Math.min(5,this.hp+1);this.setHealth()}
+   }
+  }
+ }
+ interact(){
+  if(this.dead)return;
+  let p=ISO(this.playerPos.x,this.playerPos.y),s=ISO(SHRINE.x,SHRINE.y);
+  if(dist(p,s)<105){if(!this.activated){this.activated=true;this.hp=5;this.setHealth();$("quest").textContent="The shrine is awakened. Explore the Ashwood.";this.shrineLight.setAlpha(1);message("A forgotten power stirs. No gods answer.",4200)}else{this.hp=5;this.setHealth();message("The shrine restores your vitality.")}}
+  else message("Nothing to interact with nearby.",1300)
+ }
+ setHealth(){$("health-text").textContent=this.hp+" / 5";$("health-fill").style.width=(this.hp*20)+"%"}
+ hit(time){if(time<this.invuln||this.dead)return;this.hp--;this.invuln=time+1000;this.setHealth();this.cameras.main.shake(180,.006);this.hero.setTint(0xf38a78);this.time.delayedCall(180,()=>{if(this.hero.active)this.hero.clearTint()});if(this.hp<=0){this.dead=true;$("death").hidden=false;releaseJoy();this.hero.setAngle(65);}}
+ update(time,delta){
+  if(this.dead)return;
+  const dt=Math.min(delta,45)/1000;
+  let vx=input.x,vy=input.y;
+  if(this.keys.left.isDown||this.cursors.left.isDown)vx-=1;
+  if(this.keys.right.isDown||this.cursors.right.isDown)vx+=1;
+  if(this.keys.up.isDown||this.cursors.up.isDown)vy-=1;
+  if(this.keys.down.isDown||this.cursors.down.isDown)vy+=1;
+  let len=Math.hypot(vx,vy),walking=len>.08;
+  if(walking){let norm=Math.max(1,len);vx/=norm;vy/=norm;this.lastDir={x:vx,y:vy};this.facing=this.direction(vx,vy);let g=GRID(vx*107*dt,vy*107*dt);this.move(this.playerPos,g.x,g.y)}
+  let p=ISO(this.playerPos.x,this.playerPos.y),frame=walking?Math.floor(time/115)%4:0;
+  this.hero.setPosition(p.x,p.y+4).setDepth(p.y+4).setTexture("hero"+this.facing+"_"+frame);
+  this.follow.setPosition(p.x,p.y-22);
+  if(input.attack||Phaser.Input.Keyboard.JustDown(this.keys.attack)){input.attack=false;this.attack(time)}
+  if(input.interact||Phaser.Input.Keyboard.JustDown(this.keys.interact)){input.interact=false;this.interact()}
+  for(const e of this.enemies){
+   if(e.dead)continue;
+   let ep=ISO(e.pos.x,e.pos.y),dx=p.x-ep.x,dy=p.y-ep.y,d=Math.hypot(dx,dy),ex=0,ey=0;
+   if(time>e.stun){
+    if(d<240&&d>36){ex=dx/d;ey=dy/d}
+    else if(d>=240){let h=ISO(e.home.x,e.home.y);ex=Math.cos(time*.0008+e.phase)*.27+(h.x-ep.x)*.009;ey=Math.sin(time*.0006+e.phase)*.27+(h.y-ep.y)*.009}
+    else if(d<44&&time>e.nextHit){e.nextHit=time+1200;this.hit(time)}
+    let v=GRID(ex*50*dt,ey*50*dt);this.move(e.pos,v.x,v.y)
+   }
+   ep=ISO(e.pos.x,e.pos.y);let moving=Math.abs(ex)+Math.abs(ey)>.09;if(moving)e.facing=this.direction(ex,ey);
+   e.sprite.setPosition(ep.x,ep.y+4).setDepth(ep.y+4).setTexture("hollow"+e.facing+"_"+(moving?Math.floor(time/160)%4:0));
+  }
+  for(const l of this.lights)l.sprite.setAlpha(.64+Math.sin(time*.008+l.phase)*.09+Math.sin(time*.022+l.phase)*.045);
+  this.effects.clear();
+  if(time<this.attackStart+300&&time>=this.attackStart&&this.attackStart>0){
+   let t=(time-this.attackStart)/300,a=this.swingAngle-1.35+2.7*t,r=30+36*Math.sin(Math.PI*t),g=this.effects;
+   g.lineStyle(13,(0xc5b88b),.19*(1-t));g.beginPath();g.arc(p.x,p.y-24,r,a-.8,a+.25);g.strokePath();
+   g.lineStyle(4,0xf7e6b5,.92*(1-t));g.beginPath();g.arc(p.x,p.y-24,r,a-.62,a+.34);g.strokePath();
+   g.lineStyle(1,0xfff4d0,1-t);g.beginPath();g.arc(p.x,p.y-24,r+6,a-.42,a+.24);g.strokePath();
+  }
+  this.atmosphere.clear();
+  for(const m of this.motes){m.x+=Math.sin(time*.001+m.a)*dt*m.v;m.y-=dt*2.2;if(m.y<250)m.y+=350;let a=.13+(.5+.5*Math.sin(time*.002+m.a))*.4;this.atmosphere.fillStyle(0xd8dfb7,a);this.atmosphere.fillRect(Math.round(m.x),Math.round(m.y),2,2)}
+ }
+}
+$("respawn").addEventListener("click",()=>{if(sceneRef){input.attack=input.interact=false;sceneRef.scene.restart()}});
+if(typeof Phaser==="undefined"){
+ $("load-text").textContent="The game engine could not load. Check your internet connection and reload.";
+}else{
+ try{
+  window.noGodsGame=new Phaser.Game({
+   type:Phaser.AUTO,parent:"game",backgroundColor:"#27362b",
+   pixelArt:true,roundPixels:true,antialias:false,
+   scale:{mode:Phaser.Scale.RESIZE,width:window.innerWidth,height:window.innerHeight},
+   input:{touch:{capture:true}},scene:[Ashwood],banner:false
+  });
+ }catch(error){$("loading").hidden=false;$("load-text").textContent="Unable to start the game. Reload this page.";console.error(error)}
+}
+</script>
+</body>
+</html>
