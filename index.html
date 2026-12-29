@@ -1,40 +1,173 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>No Gods — Environment 0.1.0</title><script src="https://cdn.babylonjs.com/babylon.js"></script><style>html,body,canvas{width:100%;height:100%;margin:0;overflow:hidden;background:#111710;touch-action:none}canvas{display:block}#hud{position:absolute;top:20px;left:20px;color:#d4c5a4;font:18px Georgia;letter-spacing:4px;pointer-events:none;text-shadow:0 2px 5px black}small{font:11px sans-serif;letter-spacing:2px;color:#a7a18e}#error{position:absolute;bottom:20px;left:20px;color:white;font:14px sans-serif}</style></head><body><canvas id="view"></canvas><div id="hud">NO GODS<br><small>THE DROWNED SANCTUARY · 0.1.0</small></div><div id="error"></div><script>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>No Gods — The Drowned Sanctuary</title>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#121b17;touch-action:none;color:#e0d9c5}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at center,transparent 57%,rgba(6,11,9,.37) 100%);}
+.brand{font:600 clamp(25px,4vw,42px)/1 Georgia,serif;letter-spacing:.22em;color:#e3dcc7;text-shadow:0 2px 12px #080e0b}
+.where{margin-top:8px;font:10px/1.4 system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;color:#c3bba0;text-shadow:0 1px 4px black}
+.footer{display:flex;justify-content:space-between;align-items:end;gap:12px;font:11px system-ui,sans-serif;letter-spacing:.06em;color:#ccc5b4;text-shadow:0 1px 4px black}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#111914;z-index:6;font:22px Georgia;letter-spacing:.16em;padding:32px}
+#loading small{display:block;font:12px system-ui;letter-spacing:.05em;margin-top:16px;color:#b8b6a5}
+#touch{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(53px,calc(env(safe-area-inset-bottom) + 40px));width:138px;height:138px;border:1px solid #d5d0bb44;border-radius:50%;background:#161c1b60;box-shadow:inset 0 0 26px #05080666;touch-action:none;pointer-events:auto;display:block}
+#thumb{position:absolute;left:50%;top:50%;width:54px;height:54px;border:1px solid #d2c8aa88;border-radius:50%;transform:translate(-50%,-50%);background:#a9a38d38;box-shadow:0 4px 12px #080c0b55;pointer-events:none}
+#touch:before,#touch:after{content:"";position:absolute;pointer-events:none;left:50%;top:50%;background:#d2c8aa16;transform:translate(-50%,-50%)}#touch:before{width:82%;height:1px}#touch:after{height:82%;width:1px}
+@media(any-pointer:coarse),(max-width:700px){#touch{display:block}#hint{display:none}.footer{justify-content:flex-end}.brand{font-size:29px}}
+</style></head>
+<body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; Controller left stick</span><span>0.2.1 · JEMONEL</span></div></div>
+<div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
+<div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
+<script>
+(() => {
+const loading=document.getElementById('loading'), canvas=document.getElementById('view');
 try {
-const B=BABYLON, canvas=document.getElementById('view'), engine=new B.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true});
-engine.setHardwareScalingLevel(Math.max(1,devicePixelRatio/1.5));
-const s=new B.Scene(engine);s.clearColor=new B.Color4(.055,.075,.065,1);s.fogMode=B.Scene.FOGMODE_EXP2;s.fogDensity=.023;s.fogColor=new B.Color3(.12,.16,.14);s.ambientColor=new B.Color3(.28,.31,.24);
-const camera=new B.ArcRotateCamera('camera',-Math.PI/3,Math.PI/3.1,35,new B.Vector3(0,1,0),s);camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=100;
-function resize(){engine.resize();let a=engine.getRenderWidth()/engine.getRenderHeight();let h=Math.max(11,15/a);camera.orthoTop=h;camera.orthoBottom=-h;camera.orthoLeft=-h*a;camera.orthoRight=h*a;}resize();window.addEventListener('resize',resize);
-let seed=812;function r(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}function range(a,b){return a+(b-a)*r()}
-const hemi=new B.HemisphericLight('sky',new B.Vector3(.2,1,.3),s);hemi.intensity=.55;hemi.diffuse=new B.Color3(.65,.76,.72);hemi.groundColor=new B.Color3(.15,.13,.09);
-const sun=new B.DirectionalLight('moon',new B.Vector3(-.5,-1,.45),s);sun.position=new B.Vector3(12,22,-12);sun.intensity=1.1;sun.diffuse=new B.Color3(.76,.83,.76);const shadow=new B.ShadowGenerator(1024,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=12;
-function mat(name,hex){let m=new B.StandardMaterial(name,s);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(.07,.07,.06);return m}
-function texture(name,base,moss){let t=new B.DynamicTexture(name,{width:256,height:256},s,false);let c=t.getContext();c.fillStyle=base;c.fillRect(0,0,256,256);for(let i=0;i<11000;i++){let v=Math.floor(range(30,140));c.fillStyle=`rgba(${v},${v+5},${v-5},${range(.05,.5)})`;c.fillRect(r()*256,r()*256,range(1,8),range(1,6))}for(let i=0;i<220;i++){c.fillStyle=moss;c.globalAlpha=range(.05,.4);c.fillRect(r()*256,r()*256,range(2,22),range(2,14))}c.globalAlpha=1;for(let i=0;i<30;i++){c.strokeStyle='rgba(8,12,9,.35)';c.beginPath();let x=r()*256,y=r()*256;c.moveTo(x,y);c.lineTo(x+range(-20,20),y+range(5,35));c.stroke()}t.update();return t}
-let stone=mat('weathered stone','#a2a393');stone.diffuseTexture=texture('stone','#53594d','#697344');let earth=mat('earth','#aaa18b');earth.diffuseTexture=texture('soil','#414333','#505a32');let bark=mat('bark','#51483a'), leaf=mat('leaf','#46522a'), moss=mat('moss','#586039'), path=mat('path','#99917e');path.diffuseTexture=texture('paving','#777263','#555d36');
-function place(o,x,y,z,m,cast=true){o.position.set(x,y,z);o.material=m;o.receiveShadows=true;if(cast)shadow.addShadowCaster(o);return o}
-function box(n,x,y,z,w,h,d,m,cast=true){return place(B.MeshBuilder.CreateBox(n,{width:w,height:h,depth:d},s),x,y,z,m,cast)}
-function rock(x,y,z,w,h,d,m=stone){let o=place(B.MeshBuilder.CreatePolyhedron('rock',{type:2,size:1},s),x,y,z,m);o.scaling.set(w,h,d);o.rotation.set(range(-.25,.25),r()*6.28,range(-.25,.25));return o}
-box('ground',0,-.8,0,25,1.5,23,earth,false);
-// Fixed handcrafted sanctuary: western trail, eastern water, northern raised ruins.
-for(let i=0;i<20;i++){let z=-9+i*.88;let x=-2+Math.sin(i*.26)*1.1;for(let j=-1;j<=1;j++){let p=box('flagstone',x+j*.88,.02,z,.82,range(.12,.22),.82,path,false);p.rotation.y=range(-.13,.13)}}
-box('raised sanctuary',-1,1.05,6.5,8,2.1,5.4,stone);for(let i=0;i<6;i++)box('step',-1,.15+i*.17,2.1+i*.42,3.2,.3+i*.34,.5,path);
-for(let x of [-5,3])for(let z=4;z<9;z+=.85)for(let k=0;k<3;k++)if(r()>.18)box('wall',x+range(-.07,.07),2.35+k*.55,z,.8,.52,.81,stone);
-function arch(x,z,y){for(let side of [-1,1])for(let k=0;k<5;k++)box('pillar',x+side*1.4,y+.3+k*.57,z,.65,.55,.8,stone);for(let i=0;i<=8;i++){let a=i*Math.PI/8;let o=box('arch stone',x+1.4*Math.cos(a),y+2.75+1.4*Math.sin(a),z,.63,.65,.85,stone);o.rotation.z=a-Math.PI/2}}
-arch(-1,7.6,2.1);arch(-3,-3,0);
-for(let i=0;i<75;i++){let x=range(-12,12),z=range(-10,10);if(Math.abs(x+2)<3|| (x>3&&x<9&&z<3&&z>-7))continue;rock(x,range(.1,.6),z,range(.4,1.3),range(.4,1.5),range(.4,1.3));}
-// Dark pond, bounded by irregular rocks.
-let water=mat('water','#263e38');water.specularColor=new B.Color3(.65,.78,.72);water.specularPower=96;let pond=place(B.MeshBuilder.CreateGround('pond',{width:7,height:9,subdivisions:1},s),6,.13,-2,water,false);let rippleTex=new B.DynamicTexture('ripples',256,s,false);let ctx=rippleTex.getContext();water.diffuseTexture=rippleTex;
-for(let i=0;i<38;i++){let a=i/38*Math.PI*2;rock(6+3.7*Math.cos(a),.25,-2+4.7*Math.sin(a),range(.45,.9),range(.35,.8),range(.45,.9))}
-for(let i=0;i<18;i++){let o=place(B.MeshBuilder.CreateDisc('lily',{radius:range(.13,.3),tessellation:9},s),range(3.2,8.8),.15,range(-6,2),moss,false);o.rotation.x=Math.PI/2}
-function branch(a,b,radius){let d=b.subtract(a);let o=place(B.MeshBuilder.CreateCylinder('wood',{height:d.length(),diameterTop:radius*.8,diameterBottom:radius*2,tessellation:7},s),...a.add(b).scale(.5).asArray(),bark);d.normalize();let axis=B.Vector3.Cross(B.Axis.Y,d);if(axis.length()>.0001)o.rotationQuaternion=B.Quaternion.RotationAxis(axis.normalize(),Math.acos(B.Vector3.Dot(B.Axis.Y,d)));return o}
-for(let i=0;i<24;i++){let x=range(-12,12),z=range(-10,10);if(Math.abs(x+1)<4||x>2&&x<10&&z<4&&z>-8)continue;let h=range(3,6),a=new B.Vector3(x,0,z),b=new B.Vector3(x+range(-.6,.6),h,z+range(-.6,.6));branch(a,b,.32);for(let j=0;j<5;j++){let tip=b.add(new B.Vector3(range(-2,2),range(-.8,1.2),range(-2,2)));branch(B.Vector3.Lerp(a,b,.65),tip,.12);if(r()>.18)rock(tip.x,tip.y,tip.z,range(.8,1.7),range(.5,1),range(.8,1.7),leaf)}}
-// Grass clusters, merged to reduce draw calls.
-let blades=[];for(let i=0;i<1000;i++){let x=range(-12,12),z=range(-10,10);if(Math.abs(x+2)<1.8||x>2.4&&x<9.6&&z>-6.6&&z<2.6||Math.abs(x+1)<4&&z>2.5)continue;let o=place(B.MeshBuilder.CreateCylinder('grass',{height:range(.18,.55),diameterTop:0,diameterBottom:.065,tessellation:3},s),x,.15,z,i%2?leaf:moss,false);o.rotation.z=range(-.5,.5);blades.push(o)}for(let m of [leaf,moss]){let list=blades.filter(o=>o.material===m);if(list.length)B.Mesh.MergeMeshes(list,true,true,undefined,false,false)}
-let flameMat=mat('flame','#ffad39');flameMat.emissiveColor=new B.Color3(1,.42,.07);let torches=[];for(let [x,y,z] of [[-4,0,-3],[-.4,0,-3],[-3,2.1,7],[1,2.1,7],[-3,0,1]]){box('torch post',x,y+.65,z,.15,1.3,.15,bark);let f=place(B.MeshBuilder.CreateSphere('flame',{diameter:.35,segments:6},s),x,y+1.45,z,flameMat,false);f.scaling.y=1.8;let l=new B.PointLight('fire',new B.Vector3(x,y+1.6,z),s);l.diffuse=new B.Color3(1,.46,.13);l.range=6;l.intensity=2;torches.push({f,l,phase:r()*6})}stone.maxSimultaneousLights=6;path.maxSimultaneousLights=6;earth.maxSimultaneousLights=6;
-let glow=new B.GlowLayer('glow',s,{mainTextureFixedSize:256});glow.intensity=.35;
-// Bake static geometry by material to reduce mobile draw calls, preserving shadow casters.
-for(let m of [stone,earth,path,bark,leaf,moss]){let meshes=s.meshes.filter(o=>o.material===m&&o.getTotalVertices()>0);if(meshes.length>1){let merged=B.Mesh.MergeMeshes(meshes,true,true,undefined,false,false);if(merged){merged.receiveShadows=true;shadow.addShadowCaster(merged)}}}
-let frame=0;engine.runRenderLoop(()=>{let t=performance.now()*.001;for(let q of torches){q.l.intensity=1.8+.35*Math.sin(t*9+q.phase)+.2*Math.sin(t*17);q.f.scaling.y=1.6+.3*Math.sin(t*12+q.phase)}if(frame++%8===0){ctx.fillStyle='#253b35';ctx.fillRect(0,0,256,256);for(let i=0;i<24;i++){let y=(i*13+t*4)%256;ctx.strokeStyle='rgba(125,160,143,.12)';ctx.beginPath();for(let x=0;x<=256;x+=8){let yy=y+Math.sin(x*.06+t+i)*3;if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}ctx.stroke()}rippleTex.update()}s.render()});
-}catch(e){document.getElementById('error').textContent='Unable to render: '+e.message;console.error(e)}
+const B=BABYLON, V=(x=0,y=0,z=0)=>new B.Vector3(x,y,z), engine=new B.Engine(canvas,true,{stencil:true,antialias:true,preserveDrawingBuffer:false});
+engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.5));
+const scene=new B.Scene(engine);
+scene.clearColor=new B.Color4(.13,.18,.15,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.019;scene.fogColor=new B.Color3(.17,.22,.18);
+scene.ambientColor=new B.Color3(.31,.34,.27);
+const spawn={x:-2,z:-13.7};
+const camera=new B.ArcRotateCamera('Follow',-Math.PI/2.8,Math.PI/4.15,29,V(spawn.x,1.0,spawn.z),scene);
+camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=100;camera.inputs.clear();
+function resize(){engine.resize();const a=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight()),h=a<.8?8.4:7.2;camera.orthoTop=h;camera.orthoBottom=-h;camera.orthoLeft=-h*a;camera.orthoRight=h*a}
+resize();window.addEventListener('resize',resize);
+const hemi=new B.HemisphericLight('Clouded sky',V(.2,1,.3),scene);hemi.intensity=.8;hemi.diffuse=new B.Color3(.74,.84,.77);hemi.groundColor=new B.Color3(.28,.23,.17);
+const sun=new B.DirectionalLight('Cold sunlight',V(-.55,-1,.48),scene);sun.position=V(12,25,-14);sun.intensity=1.32;sun.diffuse=new B.Color3(.85,.87,.76);sun.shadowMinZ=1;sun.shadowMaxZ=75;
+const shadow=new B.ShadowGenerator(1024,sun);shadow.usePercentageCloserFiltering=true;shadow.filteringQuality=B.ShadowGenerator.QUALITY_MEDIUM;shadow.bias=.0015;shadow.normalBias=.025;shadow.darkness=.22;
+let seed=72401;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}, R=(a,b)=>a+(b-a)*r();
+const s=scene, staticMeshes=[], solids=[], fadeTrees=[];
+function mat(name,hex,em){const m=new B.StandardMaterial(name,s);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(.045,.05,.042);m.maxSimultaneousLights=4;if(em)m.emissiveColor=B.Color3.FromHexString(em);return m}
+function tex(name,bg,palette,scale=1){const t=new B.DynamicTexture(name,{width:256,height:256},s,true),c=t.getContext();c.fillStyle=bg;c.fillRect(0,0,256,256);for(let i=0;i<5800;i++){c.globalAlpha=R(.12,.55);c.fillStyle=palette[Math.floor(r()*palette.length)];c.fillRect(r()*256,r()*256,R(1,9),R(1,6))}
+for(let i=0;i<100;i++){c.globalAlpha=R(.06,.20);c.fillStyle=palette[Math.floor(r()*palette.length)];c.beginPath();c.ellipse(r()*256,r()*256,R(3,24),R(2,14),R(0,6.28),0,6.28);c.fill()}c.globalAlpha=1;t.update();t.uScale=scale;t.vScale=scale;return t}
+const earth=mat('Dark soil','#c0c2a8');earth.diffuseTexture=tex('soil','#414b38',['#283729','#6a7047','#747657','#252c23','#4d543a'],14);
+const mud=mat('Worn trail','#bdb39b');mud.diffuseTexture=tex('trail','#71634c',['#534838','#9c8c68','#675e4c','#837353','#343d30'],4);
+const stone=mat('Weathered granite','#b6b9af');stone.diffuseTexture=tex('stone','#777d72',['#343c35','#a5aa92','#515b4a','#8c9672','#4d6442']);
+const pale=mat('Cut stone','#83877b');pale.diffuseTexture=stone.diffuseTexture;
+const bark=mat('Bark','#685b43');bark.diffuseTexture=tex('bark','#65543d',['#271e19','#927c56','#493e30','#8a8e63']);
+const leaf=mat('Pine green','#3f5636'),leaf2=mat('Olive canopy','#5b6640'), moss=mat('Moss','#667345'), grass=mat('Grasses','#71814c'), darkGrass=mat('Reeds','#465a3f'), gravel=mat('Gravel','#696c59');
+const flameMat=mat('Fire','#ffb252','#fa751b'), ember=mat('Core','#ffe5a3','#ffb43f'), iron=mat('Iron','#3b4140');
+function place(mesh,x,y,z,m,cast=true,bake=true){mesh.position.set(x,y,z);mesh.material=m;mesh.receiveShadows=true;if(bake)staticMeshes.push({mesh,cast});else if(cast)shadow.addShadowCaster(mesh);return mesh}
+function box(name,x,y,z,w,h,d,m,cast=true,bake=true){return place(B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s),x,y,z,m,cast,bake)}
+function ell(name,x,y,z,w,h,d,m,cast=true,bake=true,segments=6){let o=place(B.MeshBuilder.CreateSphere(name,{diameter:1,segments},s),x,y,z,m,cast,bake);o.scaling.set(w,h,d);return o}
+function rock(x,y,z,w,h,d,m=stone,cast=true){const o=place(B.MeshBuilder.CreatePolyhedron('Stone fragment',{type:2,size:1},s),x,y,z,m,cast);o.scaling.set(w,h,d);o.rotation.set(R(-.22,.22),R(0,6.28),R(-.22,.22));return o}
+function circle(x,z,r){solids.push({x,z,r})}
+function rect(x,z,hx,hz){solids.push({x,z,hx,hz})}
+function branch(a,b,radius,m=bark){const d=b.subtract(a),mid=a.add(b).scale(.5);let o=place(B.MeshBuilder.CreateCylinder('wood',{height:d.length(),diameterTop:radius*.95,diameterBottom:radius*2,tessellation:7},s),mid.x,mid.y,mid.z,m);const axis=B.Vector3.Cross(B.Axis.Y,d.normalize());if(axis.lengthSquared()>.00001)o.rotationQuaternion=B.Quaternion.RotationAxis(axis.normalize(),Math.acos(B.Vector3.Dot(B.Axis.Y,d)));return o}
+// Hand-authored level layout. Fixed landmarks; a fixed seed affects only surface decoration.
+box('Forest foundation',0,-.62,0,60,1.2,60,earth,false);
+const trailNodes=[[-2,-17],[-2,-13],[-3.4,-9],[-4,-5],[-2.8,-1],[-1,2.5],[-.3,4.8]];
+const sideNodes=[[-3.7,-5],[-8,-3.2],[-10.2,1.4],[-9.6,5.4],[-6.2,5.9]];
+function trail(nodes,width){const left=[],right=[];const pts=[];for(let j=0;j<nodes.length-1;j++){const a=nodes[j],b=nodes[j+1];for(let i=0;i<18;i++){let t=i/18;pts.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}pts.push(nodes[nodes.length-1]);for(let i=0;i<pts.length;i++){let a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,w=width*(1+.075*Math.sin(i*.29)+.05*Math.sin(i*.91));left.push(V(pts[i][0]-dz/l*w,.005,pts[i][1]+dx/l*w));right.push(V(pts[i][0]+dz/l*w,.005,pts[i][1]-dx/l*w))}let mesh=B.MeshBuilder.CreateRibbon('Ancient road',{pathArray:[left,right],sideOrientation:B.Mesh.DOUBLESIDE},s);place(mesh,0,0,0,mud,false)}
+trail(trailNodes,1.55);trail(sideNodes,1.0);
+function distToTrail(x,z,nodes){let min=Infinity;for(let i=1;i<nodes.length;i++){let a=nodes[i-1],b=nodes[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));min=Math.min(min,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t))}return min}
+const lake={x:8.5,z:-3.3,rx:5.5,rz:7.3};
+function lakeD(x,z,pad=0){return Math.hypot((x-lake.x)/(lake.rx+pad),(z-lake.z)/(lake.rz+pad))}
+function isRuins(x,z){return x>-6.3&&x<5.3&&z>3.3&&z<15.7}
+function decorClear(x,z){return distToTrail(x,z,trailNodes)>2.1&&distToTrail(x,z,sideNodes)>1.25&&lakeD(x,z,.75)>1&&!isRuins(x,z)}
+// Shallow flooded hollow, stone shoreline, lily pads and slow moving ripples.
+const water=mat('Drowned water','#3d5b51');water.specularColor=new B.Color3(.40,.47,.42);water.specularPower=85;
+const ripple=new B.DynamicTexture('water-ripples',256,s,true), wc=ripple.getContext();
+water.diffuseTexture=ripple;let pond=B.MeshBuilder.CreateDisc('Pond',{radius:1,tessellation:96,sideOrientation:B.Mesh.DOUBLESIDE},s);pond.rotation.x=Math.PI/2;pond.scaling.set(lake.rx,lake.rz,1);place(pond,lake.x,.032,lake.z,water,false,false);
+for(let i=0;i<56;i++){let a=i/56*Math.PI*2,w=R(.30,.70),x=lake.x+Math.cos(a)*(lake.rx+R(-.03,.22)),z=lake.z+Math.sin(a)*(lake.rz+R(-.03,.22));rock(x,.13,z,w,R(.20,.45),R(.32,.68),i%4===0?moss:stone);circle(x,z,w*.58)}
+for(let i=0;i<20;i++){let a=R(0,6.28),dd=R(.58,.90),x=lake.x+Math.cos(a)*lake.rx*dd,z=lake.z+Math.sin(a)*lake.rz*dd;let pad=B.MeshBuilder.CreateDisc('Lily pad',{radius:R(.13,.28),tessellation:9,sideOrientation:B.Mesh.DOUBLESIDE},s);pad.rotation.x=Math.PI/2;place(pad,x,.06,z,moss,false)}
+// Stairway and sanctuary platform. Geometry and movement surfaces use the same dimensions.
+const stair={x:-.3,z:4.55,width:3.8,depth:.46,count:7,rise:.24};const endZ=stair.z+stair.depth*stair.count, topY=stair.count*stair.rise;
+const platform={minX:-5.7,maxX:5.1,minZ:endZ,maxZ:15.15};
+box('Sanctuary foundation',-.3,topY/2-.035,(endZ+15.15)/2,10.8,topY,15.15-endZ,stone);
+for(let i=0;i<stair.count;i++){let h=(i+1)*stair.rise;box('Carved step',stair.x,h/2-.005,stair.z+stair.depth*(i+.5),stair.width,h,stair.depth+.015,pale);box('Stair lip',stair.x,h-.045,stair.z+stair.depth*i+.04,stair.width+.1,.095,.16,stone)}
+for(let iz=0;iz<6;iz++)for(let ix=0;ix<9;ix++){let z=endZ+.5+iz*1.18,x=-5.07+ix*1.18;box('Sanctuary paving',x,topY-.013,z,1.12,.07,1.13,(ix+iz)%5===0?stone:pale,false)}
+function wall(x,z,len,angle,base=topY,levels=3){let count=Math.ceil(len/.87),dx=Math.cos(angle),dz=Math.sin(angle);for(let i=0;i<count;i++){let off=(i-(count-1)/2)*len/count;let px=x+dx*off,pz=z+dz*off;let h=levels-(i%5===2?1:0)-(i%7===4?1:0);for(let j=0;j<h;j++){let o=box('Ruined masonry',px+R(-.045,.045),base+.24+j*.48,pz+R(-.045,.045),len/count-.035,.45,.64,j%3===2?pale:stone);o.rotation.y=angle===0?R(-.018,.018):-angle+R(-.03,.03)}circle(px,pz,.43)}}
+wall(-5.15,11.45,6.4,Math.PI/2,topY,4);wall(4.55,11.65,6.1,Math.PI/2,topY,3);wall(-3.3,14.52,3.5,0,topY,3);wall(2.75,14.52,3.65,0,topY,4);
+function arch(x,z,y,span=3.0){let half=span/2;for(let side of [-1,1]){const px=x+side*half;box('Arch plinth',px,y+.19,z,.95,.38,.93,pale);for(let k=0;k<5;k++)box('Arch pillar',px,y+.61+k*.44,z,.72,.42,.76,stone);circle(px,z,.44)}for(let i=0;i<=10;i++){let a=i*Math.PI/10,o=box('Arch voussoir',x+half*Math.cos(a),y+2.65+half*Math.sin(a),z,.67,.57,.84,pale);o.rotation.z=a-Math.PI/2}}
+arch(-3.6,-7.0,0,3.3);arch(-.3,11.1,topY,3.6);
+// Broken columns, central altar and moss-covered cemetery.
+function column(x,z,y,h){box('Column base',x,y+.15,z,1.03,.3,1.03,pale);const o=place(B.MeshBuilder.CreateCylinder('Column',{height:h,diameter:.66,tessellation:8},s),x,y+.3+h/2,z,stone);if(h>1.5)box('Column capital',x,y+.37+h,z,.89,.28,.89,pale);circle(x,z,.52)}
+column(-3.6,9.05,topY,1.25);column(3.15,9.2,topY,2.35);column(-3.65,12.6,topY,2.1);
+box('Altar base',-.3,topY+.2,13.1,2.1,.42,1.25,stone);box('Altar',-.3,topY+.61,13.1,1.55,.56,.93,pale);box('Altar slab',-.3,topY+.96,13.1,2,.19,1.18,stone);rect(-.3,13.1,1.05,.64);
+for(const [x,z,h] of [[-12.2,-1.5,1.1],[-9.1,-1.2,.75],[-12.5,1.3,.85],[-8.1,2.5,1.2],[-11.9,4.1,.9],[-9,7,.8]]){let o=box('Gravestone',x,h/2,z,.65,h,.3,stone);o.rotation.z=R(-.22,.22);box('Grave slab',x,.085,z+.65,.83,.16,1.45,pale);circle(x,z,.38)}
+for(const [x,z] of [[-3.2,8.2],[3.5,8.1],[-3.8,13.4],[3.9,12.6],[-6.1,5.6],[5.7,8.8]]){let y= x>platform.minX&&x<platform.maxX&&z>platform.minZ&&z<platform.maxZ?topY:0;rock(x,y+.15,z,.52,.27,.33);circle(x,z,.28)}
+// Flagstones and scattered weathering, always outside the route's unobstructed center.
+for(let i=0;i<135;i++){let x=R(-15.8,15.8),z=R(-16,16);if(!decorClear(x,z))continue;let w=R(.17,.72);rock(x,w*.36,z,w,R(.14,.6),w*R(.6,1.25),i%3===0?moss:stone);if(w>.45)circle(x,z,w*.57)}
+for(let i=0;i<95;i++){let x=R(-13,4),z=R(-15,4.2);if(distToTrail(x,z,trailNodes)<1.35||distToTrail(x,z,sideNodes)<.7){let o=box('Buried paving',x,.044,z,R(.28,.75),.04,R(.28,.68),pale,false);o.rotation.y=R(-.45,.45)}}
+// Individually placed trees; dense perimeter hides map bounds.
+function tree(x,z,h,dead=false,fade=false){const begin=staticMeshes.length;const a=V(x,0,z),b=V(x+R(-.42,.42),h,z+R(-.45,.45)),base=R(.20,.35);branch(a,b,base);circle(x,z,base+.13);
+for(let j=0;j<5;j++){let angle=R(0,6.28),rad=R(.9,1.9),tip=b.add(V(Math.cos(angle)*rad,R(-1.1,.35),Math.sin(angle)*rad));branch(B.Vector3.Lerp(a,b,R(.52,.75)),tip,.105);if(!dead){let m=j%2?leaf:leaf2;rock(tip.x,tip.y,tip.z,R(.9,1.65),R(.58,1.0),R(.9,1.6),m);rock(tip.x+.3,tip.y+.42,tip.z-.22,R(.6,1.0),R(.4,.75),R(.6,1.0),m)}}
+if(!dead)rock(b.x,b.y+.2,b.z,1.3,.8,1.25,leaf);for(let i=0;i<3;i++){let a2=i*2.1+R(-.2,.2);branch(V(x,.35,z),V(x+Math.cos(a2)*.62,.02,z+Math.sin(a2)*.62),.11)}
+if(fade){const own=staticMeshes.splice(begin), by=new Map();for(const {mesh} of own){let m=mesh.material; if(!by.has(m))by.set(m,[]);by.get(m).push(mesh)}const parts=[];for(const [material,list] of by){let mesh=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;shadow.addShadowCaster(mesh);parts.push(mesh)}}fadeTrees.push({x,z,parts,alpha:1})}}
+
+const trees=[[-7,-14],[-11,-12],[-14,-15],[2.1,-14],[6,-14],[12,-14],[15,-11],[-7.5,-10.4],[-12,-7.7],[-15,-6],[.4,-10.8],[-.2,-3.6],[-14,-1],[-15,4],[-14,10],[-10,10],[-8,14],[7,12],[12,11],[15,7],[15,1],[15,-5],[9,7],[12.5,15],[4.5,17],[-2.5,17],[-12,16],[-15.5,15]];
+for(let i=0;i<trees.length;i++)tree(trees[i][0],trees[i][1],R(3.5,5.5),i%7===3,true);
+for(let i=0;i<32;i++){let a=i/32*6.28,x=Math.cos(a)*R(18.5,23),z=Math.sin(a)*R(18.5,23);tree(x,z,R(4,7),i%8===3)}
+function blades(x,z,h,m){let o=place(B.MeshBuilder.CreateCylinder('Grass blade',{height:h,diameterTop:0,diameterBottom:.055,tessellation:3},s),x,h/2,z,m,false);o.rotation.z=R(-.38,.38);o.rotation.y=r()*6.28}
+for(let i=0;i<1900;i++){let x=R(-17,17),z=R(-17,17);if(!decorClear(x,z))continue;blades(x,z,R(.13,.51),i%3===0?darkGrass:grass)}
+for(let i=0;i<145;i++){let a=R(0,6.28),x=lake.x+Math.cos(a)*(lake.rx+R(.15,.65)),z=lake.z+Math.sin(a)*(lake.rz+R(.15,.65));blades(x,z,R(.32,.7),darkGrass)}
+// Torches give recognizable points of reference while exploring.
+const torches=[];
+function torch(x,y,z){box('Torch staff',x,y+.58,z,.105,1.16,.105,bark);let cup=place(B.MeshBuilder.CreateCylinder('Brazier',{height:.25,diameterTop:.34,diameterBottom:.17,tessellation:8},s),x,y+1.18,z,iron);circle(x,z,.15);
+let f=ell('Flame',x,y+1.42,z,.22,.48,.22,flameMat,false,false,7), core=ell('Flame core',x,y+1.37,z,.12,.29,.12,ember,false,false,6);
+let l=new B.PointLight('Torchlight',V(x,y+1.48,z),s);l.diffuse=new B.Color3(1,.53,.19);l.range=5.1;l.intensity=2.1;torches.push({f,core,l,phase:R(0,6.28)})}
+torch(-5.5,0,-7.1);torch(-1.65,0,-7.1);torch(-2.65,0,3.95);torch(2,0,3.95);torch(-2.65,topY,12.3);torch(2.05,topY,12.3);
+const glow=new B.GlowLayer('fire halo',s,{mainTextureFixedSize:256});glow.intensity=.46;
+// Static geometry is combined into material batches to keep draw calls modest.
+const groups=new Map();
+for(const {mesh,cast} of staticMeshes){const k=mesh.material.uniqueId+':'+cast;if(!groups.has(k))groups.set(k,{meshes:[],cast});groups.get(k).meshes.push(mesh)}
+for(const {meshes,cast} of groups.values()){let material=meshes[0].material;let mesh=meshes.length===1?meshes[0]:B.Mesh.MergeMeshes(meshes,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;if(cast)shadow.addShadowCaster(mesh)}}
+// Original articulated wanderer, built from lightweight 3D meshes.
+const leather=mat('Charcoal leather','#373e38'),steel=mat('Worn armor','#929a93'),trim=mat('Armor edges','#b3ad94'),cloth=mat('Faded cloak','#675243'),hood=mat('Hood','#4b5249'),boots=mat('Boots','#312d27'),skin=mat('Face','#b3a18c'),scarf=mat('Scarf','#7b5544');
+const player=new B.TransformNode('Wanderer',s);player.position.set(spawn.x,0,spawn.z);
+const body=new B.TransformNode('Body',s);body.parent=player;
+function part(name,x,y,z,w,h,d,m,parent,shape='box'){let o=shape==='ball'?ell(name,0,0,0,w,h,d,m,true,false,9):box(name,0,0,0,w,h,d,m,true,false);o.parent=parent;o.position.set(x,y,z);return o}
+function joint(name,x,y,z,parent){let o=new B.TransformNode(name,s);o.parent=parent;o.position.set(x,y,z);return o}
+part('Tunic',0,1.08,0,.56,.66,.36,leather,body,'ball');part('Chest plate',0,1.16,.10,.48,.49,.25,steel,body,'ball');part('Waist',0,.78,0,.49,.20,.39,leather,body);part('Belt',0,.85,.01,.55,.105,.41,boots,body);part('Buckle',0,.85,.23,.15,.095,.045,trim,body);
+const cape=part('Traveler cloak',0,1.02,-.23,.56,.88,.11,cloth,body);cape.rotation.x=-.10;part('Cape clasp',0,1.38,.18,.13,.10,.05,trim,body);
+part('Hood',0,1.59,0,.46,.48,.43,hood,body,'ball');part('Face shadow',0,1.56,.177,.31,.29,.10,boots,body,'ball');part('Face',0,1.54,.218,.21,.21,.075,skin,body,'ball');part('Scarf collar',0,1.38,.055,.45,.12,.41,scarf,body,'ball');
+const legs=[],arms=[];
+for(const side of [-1,1]){const hip=joint('Hip',side*.15,.79,0,body);part('Thigh',0,-.20,0,.22,.42,.23,leather,hip,'ball');const knee=joint('Knee',0,-.38,0,hip);part('Greave',0,-.14,.02,.19,.31,.22,steel,knee,'ball');part('Boot',0,-.30,.05,.22,.22,.34,boots,knee,'ball');legs.push({hip,knee});const shoulder=joint('Shoulder',side*.34,1.37,0,body);part('Pauldron',0,-.045,0,.29,.25,.33,steel,shoulder,'ball');part('Sleeve',0,-.22,0,.18,.35,.21,leather,shoulder,'ball');const elbow=joint('Elbow',0,-.36,0,shoulder);part('Bracer',0,-.11,.015,.19,.24,.2,steel,elbow,'ball');part('Glove',0,-.25,.024,.16,.17,.17,boots,elbow,'ball');arms.push({shoulder,elbow})}
+// Closed scabbard is purely visual; there is no combat system in this build.
+let sheath=part('Sheathed blade',.23,1.02,-.32,.11,1.16,.11,boots,body);sheath.rotation.z=-.31;const handle=part('Sword grip',.38,1.56,-.32,.10,.22,.10,trim,body);handle.rotation.z=-.31;
+const radius=.27;
+function heightAt(x,z){if(x>=platform.minX&&x<=platform.maxX&&z>=platform.minZ&&z<=platform.maxZ)return topY;if(Math.abs(x-stair.x)<=stair.width/2&&z>=stair.z&&z<endZ)return Math.min(stair.count,Math.floor((z-stair.z)/stair.depth)+1)*stair.rise;return 0}
+function open(x,z){if(x< -16.8+radius||x>16.8-radius||z< -16.8+radius||z>16.8-radius||lakeD(x,z,radius)<1)return false;
+for(const o of solids){if(o.r!==undefined){if(Math.hypot(x-o.x,z-o.z)<o.r+radius)return false}else if(Math.abs(x-o.x)<o.hx+radius&&Math.abs(z-o.z)<o.hz+radius)return false}return true}
+function canStep(x,z,fromY){if(!open(x,z))return false;return Math.abs(heightAt(x,z)-fromY)<=.26}
+function advance(dx,dz){let x=player.position.x,z=player.position.z,startX=x,startZ=z,startY=heightAt(x,z), moved=false;
+if(canStep(x+dx,z+dz,startY)){x+=dx;z+=dz;moved=true}
+else{if(canStep(x+dx,z,startY)){x+=dx;moved=true}if(canStep(x,z+dz,heightAt(x,z))){z+=dz;moved=true}}
+player.position.x=x;player.position.z=z;return Math.hypot(x-startX,z-startZ)>.00001}
+canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
+const keys=new Set();const keyNames=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+let pointer=null,joyX=0,joyY=0;
+const joystick=document.getElementById('touch'),thumb=document.getElementById('thumb');
+function reset(){keys.clear();pointer=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'}
+window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+function joystickMove(e){let b=joystick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,max=(b.width-54)/2,len=Math.hypot(x,y),q=len>max?max/len:1;joyX=x*q/max;joyY=-y*q/max;thumb.style.transform='translate(calc(-50% + '+x*q+'px), calc(-50% + '+y*q+'px))'}
+joystick.addEventListener('pointerdown',e=>{if(pointer!==null)return;pointer=e.pointerId;joystick.setPointerCapture(pointer);joystickMove(e);e.preventDefault()});joystick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)joystickMove(e)});for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(event,e=>{if(e.pointerId===pointer){pointer=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'}});
+function input(){let x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),y=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
+if(!x&&!y){x=joyX;y=joyY;try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const a=p.axes[0]||0,b=-(p.axes[1]||0);if(Math.hypot(a,b)>.19){x=a;y=b;break}}}catch{}}
+let len=Math.hypot(x,y);if(len<.12)return [0,0];return [x/len,y/len]}
+let phase=0,frame=0,lastWalking=false;
+function waterFrame(t){wc.fillStyle='#324d44';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(172,199,169,.26)':'rgba(96,134,119,.17)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
+waterFrame(0);
+// Read-only position and map diagnostics for development tests, not player UI.
+window.noGods={version:'0.2.1',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking}};
+engine.runRenderLoop(()=>{const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
+const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
+let walking=false;if(x||y){let dx=rX*x+fX*y,dz=rZ*x+fZ*y,angle=Math.atan2(dx,dz);player.rotation.y=angle;
+let steps=Math.max(1,Math.ceil(4.2*dt/.08));for(let i=0;i<steps;i++)walking=advance(dx*4.2*dt/steps,dz*4.2*dt/steps)||walking}
+const floor=heightAt(player.position.x,player.position.z);
+player.position.y+= (floor-player.position.y)*Math.min(1,dt*20);
+if(walking)phase+=dt*10.8;else phase=0;let stride=walking?Math.sin(phase):0;
+body.position.y=walking?Math.abs(stride)*.045:0;for(let i=0;i<2;i++){let q=i===0?stride:-stride;legs[i].hip.rotation.x=.57*q;legs[i].knee.rotation.x=Math.max(0,-q)*.32;arms[i].shoulder.rotation.x=-.43*q;arms[i].elbow.rotation.x=-.12-Math.max(0,q)*.14}cape.rotation.x=-.10+(walking?Math.sin(phase*2)*.035:0);
+lastWalking=walking;
+const target=V(player.position.x,player.position.y+1.0,player.position.z);camera.target.copyFrom(target);
+for(const tree of fadeTrees){const dx=tree.x-player.position.x,dz=tree.z-player.position.z,depth=-(dx*fX+dz*fZ),across=Math.abs(dx*rX+dz*rZ);const near=depth>-.8&&depth<5.2&&across<2.6;tree.alpha+=( (near?.20:1)-tree.alpha)*Math.min(1,dt*12);for(const mesh of tree.parts)mesh.visibility=tree.alpha}
+for(let q of torches){q.l.intensity=2.1+.34*Math.sin(time*7+q.phase)+.13*Math.sin(time*15);q.f.scaling.y=.48+.06*Math.sin(time*11+q.phase);q.core.scaling.y=.29+.03*Math.sin(time*9+q.phase)}
+if(frame++%13===0)waterFrame(time);s.render();if(frame===1)loading.style.display='none'});
+} catch(err){console.error(err);loading.innerHTML='Unable to enter the sanctuary.<small></small>';loading.querySelector('small').textContent=err.message||String(err)}
+})();
 </script></body></html>
