@@ -17,7 +17,7 @@
 @media(any-pointer:coarse),(max-width:700px){#touch{display:block}#hint{display:none}.footer{justify-content:flex-end}.brand{font-size:29px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; Controller left stick</span><span>0.2.1 · JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; Controller left stick</span><span>0.3.0 · JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
 <script>
@@ -27,27 +27,53 @@ try {
 const B=BABYLON, V=(x=0,y=0,z=0)=>new B.Vector3(x,y,z), engine=new B.Engine(canvas,true,{stencil:true,antialias:true,preserveDrawingBuffer:false});
 engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.5));
 const scene=new B.Scene(engine);
-scene.clearColor=new B.Color4(.13,.18,.15,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.019;scene.fogColor=new B.Color3(.17,.22,.18);
-scene.ambientColor=new B.Color3(.31,.34,.27);
-const spawn={x:-2,z:-13.7};
-const camera=new B.ArcRotateCamera('Follow',-Math.PI/2.8,Math.PI/4.15,29,V(spawn.x,1.0,spawn.z),scene);
+scene.clearColor=new B.Color4(.035,.055,.047,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.010;scene.fogColor=new B.Color3(.055,.085,.066);
+scene.ambientColor=new B.Color3(.22,.25,.20);
+const spawn={x:-3.2,z:-10.3};
+const camera=new B.ArcRotateCamera('Follow',-Math.PI/2,Math.PI/3.65,33,V(spawn.x,1.0,spawn.z),scene);
 camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=100;camera.inputs.clear();
-function resize(){engine.resize();const a=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight()),h=a<.8?8.4:7.2;camera.orthoTop=h;camera.orthoBottom=-h;camera.orthoLeft=-h*a;camera.orthoRight=h*a}
+function resize(){engine.resize();const a=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight()),h=a<.8?10.2:9.3;camera.orthoTop=h;camera.orthoBottom=-h;camera.orthoLeft=-h*a;camera.orthoRight=h*a}
 resize();window.addEventListener('resize',resize);
-const hemi=new B.HemisphericLight('Clouded sky',V(.2,1,.3),scene);hemi.intensity=.8;hemi.diffuse=new B.Color3(.74,.84,.77);hemi.groundColor=new B.Color3(.28,.23,.17);
-const sun=new B.DirectionalLight('Cold sunlight',V(-.55,-1,.48),scene);sun.position=V(12,25,-14);sun.intensity=1.32;sun.diffuse=new B.Color3(.85,.87,.76);sun.shadowMinZ=1;sun.shadowMaxZ=75;
-const shadow=new B.ShadowGenerator(1024,sun);shadow.usePercentageCloserFiltering=true;shadow.filteringQuality=B.ShadowGenerator.QUALITY_MEDIUM;shadow.bias=.0015;shadow.normalBias=.025;shadow.darkness=.22;
+const hemi=new B.HemisphericLight('Clouded sky',V(.2,1,.3),scene);hemi.intensity=.68;hemi.diffuse=new B.Color3(.76,.85,.79);hemi.groundColor=new B.Color3(.13,.17,.14);
+const sun=new B.DirectionalLight('Cold sunlight',V(-.42,-1,-.22),scene);sun.position=V(14,31,13);sun.intensity=1.85;sun.diffuse=new B.Color3(.90,.94,.79);sun.shadowMinZ=1;sun.shadowMaxZ=75;
+const shadow=new B.ShadowGenerator(1024,sun);shadow.usePercentageCloserFiltering=true;shadow.filteringQuality=B.ShadowGenerator.QUALITY_MEDIUM;shadow.bias=.0015;shadow.normalBias=.025;shadow.darkness=.08;
 let seed=72401;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}, R=(a,b)=>a+(b-a)*r();
 const s=scene, staticMeshes=[], solids=[], fadeTrees=[];
 function mat(name,hex,em){const m=new B.StandardMaterial(name,s);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(.045,.05,.042);m.maxSimultaneousLights=4;if(em)m.emissiveColor=B.Color3.FromHexString(em);return m}
-function tex(name,bg,palette,scale=1){const t=new B.DynamicTexture(name,{width:256,height:256},s,true),c=t.getContext();c.fillStyle=bg;c.fillRect(0,0,256,256);for(let i=0;i<5800;i++){c.globalAlpha=R(.12,.55);c.fillStyle=palette[Math.floor(r()*palette.length)];c.fillRect(r()*256,r()*256,R(1,9),R(1,6))}
-for(let i=0;i<100;i++){c.globalAlpha=R(.06,.20);c.fillStyle=palette[Math.floor(r()*palette.length)];c.beginPath();c.ellipse(r()*256,r()*256,R(3,24),R(2,14),R(0,6.28),0,6.28);c.fill()}c.globalAlpha=1;t.update();t.uScale=scale;t.vScale=scale;return t}
-const earth=mat('Dark soil','#c0c2a8');earth.diffuseTexture=tex('soil','#414b38',['#283729','#6a7047','#747657','#252c23','#4d543a'],14);
-const mud=mat('Worn trail','#bdb39b');mud.diffuseTexture=tex('trail','#71634c',['#534838','#9c8c68','#675e4c','#837353','#343d30'],4);
-const stone=mat('Weathered granite','#b6b9af');stone.diffuseTexture=tex('stone','#777d72',['#343c35','#a5aa92','#515b4a','#8c9672','#4d6442']);
-const pale=mat('Cut stone','#83877b');pale.diffuseTexture=stone.diffuseTexture;
-const bark=mat('Bark','#685b43');bark.diffuseTexture=tex('bark','#65543d',['#271e19','#927c56','#493e30','#8a8e63']);
-const leaf=mat('Pine green','#3f5636'),leaf2=mat('Olive canopy','#5b6640'), moss=mat('Moss','#667345'), grass=mat('Grasses','#71814c'), darkGrass=mat('Reeds','#465a3f'), gravel=mat('Gravel','#696c59');
+// Tileable procedural material maps. Hand-made noise, mineral veins and moss; no external art assets.
+function fract(t){return t-Math.floor(t)}
+function hash(x,y){let z=Math.imul(x+31,374761393)^Math.imul(y+17,668265263);z=Math.imul(z^(z>>>13),1274126177);return ((z^(z>>>16))>>>0)/4294967295}
+function noise(u,v,n){let a=u*n,b=v*n,i=Math.floor(a),j=Math.floor(b),x=fract(a),y=fract(b);let f=x*x*(3-2*x),g=y*y*(3-2*y),wrap=t=>((t%n)+n)%n;let A=hash(wrap(i),wrap(j)),B=hash(wrap(i+1),wrap(j)),C=hash(wrap(i),wrap(j+1)),D=hash(wrap(i+1),wrap(j+1));return (A+(B-A)*f)*(1-g)+(C+(D-C)*f)*g}
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+function strata(name,kind,repeat){const n=256, heights=new Float32Array(n*n), tex=new B.DynamicTexture(name+' albedo',{width:n,height:n},s,true), ctx=tex.getContext(), pixels=ctx.createImageData(n,n);
+const normal=new B.DynamicTexture(name+' normal',{width:n,height:n},s,true),nc=normal.getContext(),np=nc.createImageData(n,n);
+const spec=new B.DynamicTexture(name+' wetness',{width:n,height:n},s,true),sc=spec.getContext(),sp=sc.createImageData(n,n);
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){let u=x/n,v=y/n,k=y*n+x,o=k*4;
+let a=noise(u,v,4),b=noise(u+.12,v+.33,8),c=noise(u,v,16),d=noise(u+.37,v+.51,32),e=noise(u,v,64),f=hash(x,y),warp=noise(u,v,8)*.065;
+let crack=Math.abs(Math.sin((u+warp)*Math.PI*12+(v+noise(u,v,4)*.09)*Math.PI*8)),seam=clamp((.105-crack)*7);
+let mossMask=clamp((a*.5+b*.32+c*.18-(kind==='ground'?.37:kind==='trail'?.51:.54))*6);
+let fleck=clamp((e*.70+f*.30-.63)*2.8),mineral=clamp((d+f*.45-.88)*1.25);
+let grit=(a-.5)*19+(b-.5)*17+(c-.5)*16+(d-.5)*17+(e-.5)*20+(f-.5)*11-seam*24;
+let base=kind==='ground'?[38,46,39]:kind==='trail'?[48,54,50]:kind==='bark'?[52,43,32]:[56,62,59];
+if(kind==='bark'){grit+=Math.sin(u*78+noise(u,v,8)*3)*11;mossMask*=.42}
+let mg=kind==='trail'?.60:1, mossVal=mossMask*mg;
+let vein=(Math.max(0,c-.66)*50+mineral*18),mossGrain=mossVal*(13*e+fleck*26);
+pixels.data[o]=clamp(base[0]+grit+vein+mossVal*11+mossGrain,0,255);
+pixels.data[o+1]=clamp(base[1]+grit+vein+mossVal*25+mossGrain*1.35,0,255);
+pixels.data[o+2]=clamp(base[2]+grit+vein-mossVal*9+mossGrain*.47,0,255);pixels.data[o+3]=255;
+heights[k]=a*.13+b*.14+c*.13+d*.11+e*.07+f*.038+mossVal*.05-seam*.09;
+let wet=kind==='bark'?24:clamp(88+(1-mossVal)*58+fleck*38-seam*60,0,220);sp.data.set([wet,wet,wet,255],o)}
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){let k=(y*n+x)*4,hx=(heights[y*n+(x+1)%n]-heights[y*n+(x+n-1)%n])*4.4,hy=(heights[((y+1)%n)*n+x]-heights[((y+n-1)%n)*n+x])*4.4,l=Math.hypot(hx,hy,1);np.data.set([128-hx/l*127,128+hy/l*127,128+127/l,255],k)}
+ctx.putImageData(pixels,0,0);nc.putImageData(np,0,0);sc.putImageData(sp,0,0);for(const t of [tex,normal,spec]){t.update();t.uScale=repeat;t.vScale=repeat;t.anisotropicFilteringLevel=4}normal.gammaSpace=false;spec.gammaSpace=false;normal.level=.76;return {albedo:tex,normal,spec}}
+function textured(name,kind,repeat,hex='#ffffff'){const m=mat(name,hex),t=strata(name,kind,repeat);m.diffuseTexture=t.albedo;m.bumpTexture=t.normal;m.specularTexture=t.spec;m.specularColor=new B.Color3(.48,.53,.50);m.specularPower=42;return m}
+const earth=textured('Moss covered shale','ground',18),mud=textured('Wet stone pathway','trail',5),stone=textured('Fractured wet rock','stone',1),pale=mat('Ancient sculpted rock','#b8bdb1');
+pale.diffuseTexture=stone.diffuseTexture;pale.bumpTexture=stone.bumpTexture;pale.specularTexture=stone.specularTexture;pale.specularColor=new B.Color3(.43,.46,.43);pale.specularPower=50;
+const bark=textured('Ancient bark','bark',2,'#b3b2a4');
+const leaf=mat('Forest leaves','#e1e8b7'),leaf2=mat('Deep green leaves','#afc186'),moss=mat('Moss','#739348'),grass=mat('Grasses','#748b46'),darkGrass=mat('Reeds','#46683d'),gravel=mat('Gravel','#555d51');
+const leafTex=new B.DynamicTexture('Leaf grain',128,s,true),lc=leafTex.getContext();lc.fillStyle='#557b2e';lc.fillRect(0,0,128,128);
+for(let i=0;i<7000;i++){let x=hash(i,41)*128,y=hash(i,93)*128;lc.fillStyle=i%3===0?'rgba(17,39,12,.25)':i%3===1?'rgba(153,181,74,.35)':'rgba(92,124,30,.30)';lc.fillRect(x,y,1+hash(i,86)*3,1+hash(i,1)*3)}
+lc.strokeStyle='rgba(184,194,103,.76)';lc.lineWidth=2;lc.beginPath();lc.moveTo(64,0);lc.lineTo(64,128);lc.stroke();lc.lineWidth=1;for(let j=12;j<118;j+=14){lc.beginPath();lc.moveTo(64,j);lc.lineTo(10,j+15);lc.moveTo(64,j);lc.lineTo(118,j+15);lc.stroke()}leafTex.update();for(let m of [leaf,leaf2]){m.diffuseTexture=leafTex;m.backFaceCulling=false;m.specularColor=new B.Color3(.20,.27,.15);m.specularPower=28;}
+moss.diffuseTexture=leafTex;moss.specularColor=new B.Color3(.09,.11,.06);
 const flameMat=mat('Fire','#ffb252','#fa751b'), ember=mat('Core','#ffe5a3','#ffb43f'), iron=mat('Iron','#3b4140');
 function place(mesh,x,y,z,m,cast=true,bake=true){mesh.position.set(x,y,z);mesh.material=m;mesh.receiveShadows=true;if(bake)staticMeshes.push({mesh,cast});else if(cast)shadow.addShadowCaster(mesh);return mesh}
 function box(name,x,y,z,w,h,d,m,cast=true,bake=true){return place(B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s),x,y,z,m,cast,bake)}
@@ -68,7 +94,7 @@ function lakeD(x,z,pad=0){return Math.hypot((x-lake.x)/(lake.rx+pad),(z-lake.z)/
 function isRuins(x,z){return x>-6.3&&x<5.3&&z>3.3&&z<15.7}
 function decorClear(x,z){return distToTrail(x,z,trailNodes)>2.1&&distToTrail(x,z,sideNodes)>1.25&&lakeD(x,z,.75)>1&&!isRuins(x,z)}
 // Shallow flooded hollow, stone shoreline, lily pads and slow moving ripples.
-const water=mat('Drowned water','#3d5b51');water.specularColor=new B.Color3(.40,.47,.42);water.specularPower=85;
+const water=mat('Drowned water','#425c53');water.specularColor=new B.Color3(.78,.83,.75);water.specularPower=115;
 const ripple=new B.DynamicTexture('water-ripples',256,s,true), wc=ripple.getContext();
 water.diffuseTexture=ripple;let pond=B.MeshBuilder.CreateDisc('Pond',{radius:1,tessellation:96,sideOrientation:B.Mesh.DOUBLESIDE},s);pond.rotation.x=Math.PI/2;pond.scaling.set(lake.rx,lake.rz,1);place(pond,lake.x,.032,lake.z,water,false,false);
 for(let i=0;i<56;i++){let a=i/56*Math.PI*2,w=R(.30,.70),x=lake.x+Math.cos(a)*(lake.rx+R(-.03,.22)),z=lake.z+Math.sin(a)*(lake.rz+R(-.03,.22));rock(x,.13,z,w,R(.20,.45),R(.32,.68),i%4===0?moss:stone);circle(x,z,w*.58)}
@@ -92,10 +118,29 @@ for(const [x,z] of [[-3.2,8.2],[3.5,8.1],[-3.8,13.4],[3.9,12.6],[-6.1,5.6],[5.7,
 // Flagstones and scattered weathering, always outside the route's unobstructed center.
 for(let i=0;i<135;i++){let x=R(-15.8,15.8),z=R(-16,16);if(!decorClear(x,z))continue;let w=R(.17,.72);rock(x,w*.36,z,w,R(.14,.6),w*R(.6,1.25),i%3===0?moss:stone);if(w>.45)circle(x,z,w*.57)}
 for(let i=0;i<95;i++){let x=R(-13,4),z=R(-15,4.2);if(distToTrail(x,z,trailNodes)<1.35||distToTrail(x,z,sideNodes)<.7){let o=box('Buried paving',x,.044,z,R(.28,.75),.04,R(.28,.68),pale,false);o.rotation.y=R(-.45,.45)}}
+// Original layered cliff outcrops. Each region deliberately leaves the natural walking route clear.
+function crag(x,z,w,h,d){if(!decorClear(x,z))return;const begin=staticMeshes.length;const n=8,bands=4,ps=[],uv=[],indices=[],rings=[];
+for(let k=0;k<bands;k++){let y=[-.12,h*.28,h*.69,h][k], scale=[1.03,1,.87,.70][k],ring=[];for(let i=0;i<=n;i++){let j=i%n,a=j/n*Math.PI*2,rad=scale*(.83+hash(j,k+Math.floor(x*9))* .26);ring.push([x+Math.cos(a)*w*rad,y+(k>0?(.5-hash(j,k+18))*.22:0),z+Math.sin(a)*d*rad])}rings.push(ring)}
+function face(a,b,c,d){let k=ps.length/3;for(const v of [a,b,c,d])ps.push(...v);uv.push(0,0,1,0,1,1,0,1);indices.push(k,k+1,k+2,k,k+2,k+3)}
+for(let k=0;k<bands-1;k++)for(let j=0;j<n;j++)face(rings[k][j],rings[k+1][j],rings[k+1][j+1],rings[k][j+1]);for(let j=0;j<n;j++){const k=ps.length/3;for(const v of [[x,h+.02,z],rings[3][j+1],rings[3][j]])ps.push(...v);uv.push(.5,.5,0,0,1,0);indices.push(k,k+1,k+2)}
+const mesh=new B.Mesh('Layered basalt',s),vd=new B.VertexData(),norm=[];B.VertexData.ComputeNormals(ps,indices,norm);vd.positions=ps;vd.indices=indices;vd.normals=norm;vd.uvs=uv;vd.applyToMesh(mesh);place(mesh,0,0,0,stone);
+circle(x,z,Math.min(w,d)*.8);
+for(let j=0;j<3;j++){let a=j*2.094+R(-.3,.3),rx=x+Math.cos(a)*w*.82,rz=z+Math.sin(a)*d*.82;rock(rx,.28,rz,R(.35,.75),R(.24,.5),R(.35,.7),stone)}
+// Thick moss caps and plant clusters cling to the upper stone.
+for(let j=0;j<5;j++){let a=R(0,6.28),rx=x+Math.cos(a)*w*R(.25,.55),rz=z+Math.sin(a)*d*R(.25,.55);rock(rx,h-.045,rz,R(.25,.55),R(.08,.17),R(.2,.5),moss)}
+foliage(x,h+.07,z,Math.min(w,d)*.48,17,leaf);
+if(h>1.8){const own=staticMeshes.splice(begin);let by=new Map(),parts=[];for(const {mesh} of own){if(!by.has(mesh.material))by.set(mesh.material,[]);by.get(mesh.material).push(mesh)}for(const [m,list] of by){let merged=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.material=m;merged.receiveShadows=true;shadow.addShadowCaster(merged);parts.push(merged)}}fadeTrees.push({x,z,parts,alpha:1})}}
+// Each leaf is folded along a vein across the midrib. Different colors and orientations form lush plants.
+function foliage(x,y,z,rad,count,material=leaf){let pos=[],uvs=[],colors=[],inds=[],normals=[];for(let i=0;i<count;i++){let a=R(0,Math.PI*2),distance=R(.08,1)*rad,l=R(.33,.77)*rad+.16,ww=l*R(.53,.86),bx=x+Math.cos(a)*distance,bz=z+Math.sin(a)*distance,by=y+R(-.18,.18)*rad,angle=a+R(-.9,.9),dx=Math.cos(angle),dz=Math.sin(angle),px=-dz,pz=dx,lift=R(-.16,.28)*rad,midY=by+R(.09,.24)*rad;
+let v=[[bx-dx*l*.55,by,bz-dz*l*.55],[bx+px*ww*.51-dx*l*.14,midY-.09,bz+pz*ww*.51-dz*l*.14],[bx+px*ww*.42+dx*l*.24,midY-.06,bz+pz*ww*.42+dz*l*.24],[bx+dx*l*.56,by+lift,bz+dz*l*.56],[bx-px*ww*.42+dx*l*.24,midY-.06,bz-pz*ww*.42+dz*l*.24],[bx-px*ww*.51-dx*l*.14,midY-.10,bz-pz*ww*.51-dz*l*.14],[bx,midY,bz]];let k=pos.length/3,shade=R(.74,1.3);for(let j=0;j<7;j++){pos.push(...v[j]);uvs.push(...[[.5,0],[0,.38],[.08,.74],[.5,1],[.92,.74],[1,.38],[.5,.5]][j]);let t=j===6?shade*1.1:shade;colors.push(t,t,R(.78,1)*t,1)}for(let j=0;j<6;j++)inds.push(k+j,k+(j+1)%6,k+6)}
+B.VertexData.ComputeNormals(pos,inds,normals);let mesh=new B.Mesh('Layered leaves',s),vd=new B.VertexData();vd.positions=pos;vd.indices=inds;vd.normals=normals;vd.uvs=uvs;vd.colors=colors;vd.applyToMesh(mesh);return place(mesh,0,0,0,material,true)}
+const cliffList=[[-7.1,-12.0,1.6,3.4,1.9],[-8.2,-9.9,1.4,2.9,1.7],[-6.6,-8.6,1.3,2.3,1.5],[.8,-13.3,1.45,2.9,1.6],[1.0,-10.4,1.25,2.6,1.15],[-12.0,-5.6,2,3.7,2.0],[-13.6,2.8,2,3.4,2.1],[1.8,-.1,1.25,2.0,1.3],[6.0,6.5,1.6,3.2,1.7],[9.0,6.2,1.7,4.2,1.55],[11.0,7.9,1.7,3.6,1.7],[-7.8,9.4,1.5,2.6,1.7],[-7.3,13.5,1.6,3.4,2.0]];
+for(const c of cliffList)crag(...c);
+for(let i=0;i<110;i++){let x=R(-17,17),z=R(-16,16);if(decorClear(x,z)){let rad=R(.25,.69);foliage(x,R(.12,.34),z,rad,12,i%3===0?leaf2:leaf)}}
 // Individually placed trees; dense perimeter hides map bounds.
 function tree(x,z,h,dead=false,fade=false){const begin=staticMeshes.length;const a=V(x,0,z),b=V(x+R(-.42,.42),h,z+R(-.45,.45)),base=R(.20,.35);branch(a,b,base);circle(x,z,base+.13);
-for(let j=0;j<5;j++){let angle=R(0,6.28),rad=R(.9,1.9),tip=b.add(V(Math.cos(angle)*rad,R(-1.1,.35),Math.sin(angle)*rad));branch(B.Vector3.Lerp(a,b,R(.52,.75)),tip,.105);if(!dead){let m=j%2?leaf:leaf2;rock(tip.x,tip.y,tip.z,R(.9,1.65),R(.58,1.0),R(.9,1.6),m);rock(tip.x+.3,tip.y+.42,tip.z-.22,R(.6,1.0),R(.4,.75),R(.6,1.0),m)}}
-if(!dead)rock(b.x,b.y+.2,b.z,1.3,.8,1.25,leaf);for(let i=0;i<3;i++){let a2=i*2.1+R(-.2,.2);branch(V(x,.35,z),V(x+Math.cos(a2)*.62,.02,z+Math.sin(a2)*.62),.11)}
+for(let j=0;j<5;j++){let angle=R(0,6.28),rad=R(.9,1.9),tip=b.add(V(Math.cos(angle)*rad,R(-1.1,.35),Math.sin(angle)*rad));branch(B.Vector3.Lerp(a,b,R(.52,.75)),tip,.105);if(!dead){let m=j%2?leaf:leaf2;foliage(tip.x,tip.y,tip.z,R(1.0,1.6),28,m);foliage(tip.x+.25,tip.y+.32,tip.z-.2,R(.6,1.0),18,m)}}
+if(!dead)foliage(b.x,b.y+.25,b.z,1.25,32,leaf);for(let i=0;i<3;i++){let a2=i*2.1+R(-.2,.2);branch(V(x,.35,z),V(x+Math.cos(a2)*.62,.02,z+Math.sin(a2)*.62),.11)}
 if(fade){const own=staticMeshes.splice(begin), by=new Map();for(const {mesh} of own){let m=mesh.material; if(!by.has(m))by.set(m,[]);by.get(m).push(mesh)}const parts=[];for(const [material,list] of by){let mesh=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;shadow.addShadowCaster(mesh);parts.push(mesh)}}fadeTrees.push({x,z,parts,alpha:1})}}
 
 const trees=[[-7,-14],[-11,-12],[-14,-15],[2.1,-14],[6,-14],[12,-14],[15,-11],[-7.5,-10.4],[-12,-7.7],[-15,-6],[.4,-10.8],[-.2,-3.6],[-14,-1],[-15,4],[-14,10],[-10,10],[-8,14],[7,12],[12,11],[15,7],[15,1],[15,-5],[9,7],[12.5,15],[4.5,17],[-2.5,17],[-12,16],[-15.5,15]];
@@ -104,6 +149,10 @@ for(let i=0;i<32;i++){let a=i/32*6.28,x=Math.cos(a)*R(18.5,23),z=Math.sin(a)*R(1
 function blades(x,z,h,m){let o=place(B.MeshBuilder.CreateCylinder('Grass blade',{height:h,diameterTop:0,diameterBottom:.055,tessellation:3},s),x,h/2,z,m,false);o.rotation.z=R(-.38,.38);o.rotation.y=r()*6.28}
 for(let i=0;i<1900;i++){let x=R(-17,17),z=R(-17,17);if(!decorClear(x,z))continue;blades(x,z,R(.13,.51),i%3===0?darkGrass:grass)}
 for(let i=0;i<145;i++){let a=R(0,6.28),x=lake.x+Math.cos(a)*(lake.rx+R(.15,.65)),z=lake.z+Math.sin(a)*(lake.rz+R(.15,.65));blades(x,z,R(.32,.7),darkGrass)}
+// Small pale flowers and stone fragments catch the light without adding gameplay.
+for(let i=0;i<145;i++){let x=R(-15,13),z=R(-14,14);if(!decorClear(x,z))continue;let size=R(.06,.13);rock(x,.04,z,size,size*.4,size*.8,i%5===0?moss:stone,false)}
+const flower=mat('Pale wildflowers','#d1d3aa'),flowerCore=mat('Flower centers','#b99842');
+for(const [x,z] of [[-5.55,-12.2],[-6.3,-9.9],[.6,-12.2],[1.8,-7.4],[-7.2,4.0],[5.8,6.0],[-12.8,5.2]]){for(let j=0;j<5;j++){let xx=x+R(-.35,.35),zz=z+R(-.32,.32),h=R(.2,.43);branch(V(xx,.03,zz),V(xx,h,zz),.027,darkGrass);for(let k=0;k<5;k++){let a=k/5*6.28;ell('Flower petal',xx+Math.cos(a)*.075,h,zz+Math.sin(a)*.075,.15,.045,.11,flower,false,true,5)}ell('Flower center',xx,h+.025,zz,.073,.055,.073,flowerCore,false,true,5)}}
 // Torches give recognizable points of reference while exploring.
 const torches=[];
 function torch(x,y,z){box('Torch staff',x,y+.58,z,.105,1.16,.105,bark);let cup=place(B.MeshBuilder.CreateCylinder('Brazier',{height:.25,diameterTop:.34,diameterBottom:.17,tessellation:8},s),x,y+1.18,z,iron);circle(x,z,.15);
@@ -115,19 +164,26 @@ const glow=new B.GlowLayer('fire halo',s,{mainTextureFixedSize:256});glow.intens
 const groups=new Map();
 for(const {mesh,cast} of staticMeshes){const k=mesh.material.uniqueId+':'+cast;if(!groups.has(k))groups.set(k,{meshes:[],cast});groups.get(k).meshes.push(mesh)}
 for(const {meshes,cast} of groups.values()){let material=meshes[0].material;let mesh=meshes.length===1?meshes[0]:B.Mesh.MergeMeshes(meshes,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;if(cast)shadow.addShadowCaster(mesh)}}
-// Original articulated wanderer, built from lightweight 3D meshes.
-const leather=mat('Charcoal leather','#373e38'),steel=mat('Worn armor','#929a93'),trim=mat('Armor edges','#b3ad94'),cloth=mat('Faded cloak','#675243'),hood=mat('Hood','#4b5249'),boots=mat('Boots','#312d27'),skin=mat('Face','#b3a18c'),scarf=mat('Scarf','#7b5544');
+// Original HD-2D pixel-art traveler, drawn as compact directional frames in a billboard.
 const player=new B.TransformNode('Wanderer',s);player.position.set(spawn.x,0,spawn.z);
-const body=new B.TransformNode('Body',s);body.parent=player;
-function part(name,x,y,z,w,h,d,m,parent,shape='box'){let o=shape==='ball'?ell(name,0,0,0,w,h,d,m,true,false,9):box(name,0,0,0,w,h,d,m,true,false);o.parent=parent;o.position.set(x,y,z);return o}
-function joint(name,x,y,z,parent){let o=new B.TransformNode(name,s);o.parent=parent;o.position.set(x,y,z);return o}
-part('Tunic',0,1.08,0,.56,.66,.36,leather,body,'ball');part('Chest plate',0,1.16,.10,.48,.49,.25,steel,body,'ball');part('Waist',0,.78,0,.49,.20,.39,leather,body);part('Belt',0,.85,.01,.55,.105,.41,boots,body);part('Buckle',0,.85,.23,.15,.095,.045,trim,body);
-const cape=part('Traveler cloak',0,1.02,-.23,.56,.88,.11,cloth,body);cape.rotation.x=-.10;part('Cape clasp',0,1.38,.18,.13,.10,.05,trim,body);
-part('Hood',0,1.59,0,.46,.48,.43,hood,body,'ball');part('Face shadow',0,1.56,.177,.31,.29,.10,boots,body,'ball');part('Face',0,1.54,.218,.21,.21,.075,skin,body,'ball');part('Scarf collar',0,1.38,.055,.45,.12,.41,scarf,body,'ball');
-const legs=[],arms=[];
-for(const side of [-1,1]){const hip=joint('Hip',side*.15,.79,0,body);part('Thigh',0,-.20,0,.22,.42,.23,leather,hip,'ball');const knee=joint('Knee',0,-.38,0,hip);part('Greave',0,-.14,.02,.19,.31,.22,steel,knee,'ball');part('Boot',0,-.30,.05,.22,.22,.34,boots,knee,'ball');legs.push({hip,knee});const shoulder=joint('Shoulder',side*.34,1.37,0,body);part('Pauldron',0,-.045,0,.29,.25,.33,steel,shoulder,'ball');part('Sleeve',0,-.22,0,.18,.35,.21,leather,shoulder,'ball');const elbow=joint('Elbow',0,-.36,0,shoulder);part('Bracer',0,-.11,.015,.19,.24,.2,steel,elbow,'ball');part('Glove',0,-.25,.024,.16,.17,.17,boots,elbow,'ball');arms.push({shoulder,elbow})}
-// Closed scabbard is purely visual; there is no combat system in this build.
-let sheath=part('Sheathed blade',.23,1.02,-.32,.11,1.16,.11,boots,body);sheath.rotation.z=-.31;const handle=part('Sword grip',.38,1.56,-.32,.10,.22,.10,trim,body);handle.rotation.z=-.31;
+const actorTexture=new B.DynamicTexture('Traveler pixels',{width:32,height:48},s,false,B.Texture.NEAREST_SAMPLINGMODE);actorTexture.hasAlpha=true;actorTexture.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE);
+const actorMat=new B.StandardMaterial('Sprite material',s);actorMat.diffuseTexture=actorTexture;actorMat.useAlphaFromDiffuseTexture=true;actorMat.disableLighting=true;actorMat.diffuseColor=B.Color3.Black();actorMat.emissiveTexture=actorTexture;actorMat.emissiveColor=B.Color3.White();actorMat.specularColor=B.Color3.Black();actorMat.backFaceCulling=false;actorMat.transparencyMode=B.Material.MATERIAL_ALPHATEST;actorMat.alphaCutOff=.3;
+const actor=B.MeshBuilder.CreatePlane('Pixel wanderer',{width:.98,height:1.47,sideOrientation:B.Mesh.DOUBLESIDE},s);actor.material=actorMat;actor.billboardMode=B.Mesh.BILLBOARDMODE_ALL;actor.renderingGroupId=0;actor.isPickable=false;
+const shadowMat=mat('Traveler contact shadow','#101711');shadowMat.disableLighting=true;shadowMat.alpha=.52;shadowMat.backFaceCulling=false;
+const contact=B.MeshBuilder.CreateDisc('Contact shadow',{radius:.37,tessellation:24,sideOrientation:B.Mesh.DOUBLESIDE},s);contact.rotation.x=Math.PI/2;contact.scaling.set(1,.60,1);contact.material=shadowMat;
+const ac=actorTexture.getContext();ac.imageSmoothingEnabled=false;let drawn='';
+const C={edge:'#151d20',deep:'#29302e',cloth:'#4b5650',silver:'#929f9a',glint:'#c9cfc1',skin:'#b3a28a',scar:'#ba864a',brown:'#685441',boot:'#202624',steel:'#677b78'};
+function pixelHero(facing,frame){const key=facing+':'+frame;if(key===drawn)return;drawn=key;ac.clearRect(0,0,32,48);const q=frame===1?2:frame===3?-2:0,bob=frame===1||frame===3?1:0;const fx=(x,y,w,h,c)=>{ac.fillStyle=C[c]||c;ac.fillRect(x,y-bob,w,h)};const side=facing==='left'||facing==='right',front=facing==='down';ac.save();if(facing==='left'){ac.translate(32,0);ac.scale(-1,1)}
+// Hood silhouette, folded cloth, cloak, and warm leather details.
+fx(12,5,8,2,'edge');fx(10,7,12,3,'deep');fx(9,10,14,10,'edge');fx(11,8,10,4,'cloth');fx(10,12,2,7,'cloth');fx(12,10,8,2,'steel');fx(19,12,2,6,'deep');
+if(front){fx(12,13,8,5,'deep');fx(14,13,5,5,'skin');fx(14,14,1,1,'edge');fx(18,14,1,1,'edge');fx(13,18,7,2,'scar')}else if(side){fx(18,12,4,6,'deep');fx(20,14,2,3,'skin');fx(21,14,1,1,'edge');fx(17,18,7,2,'scar')}else{fx(12,11,7,7,'cloth');fx(12,17,8,3,'deep');fx(17,11,2,5,'deep')}
+fx(9,19,14,15,'edge');fx(10,19,12,4,'steel');fx(10,20,3,2,'glint');fx(12,23,8,8,'cloth');fx(13,24,6,2,front?'silver':'deep');fx(12,30,9,3,'brown');fx(15,30,2,2,'scar');fx(11,33,11,4,'deep');fx(13,32,6,3,'cloth');
+if(!front){fx(9,23,4,13,'brown');fx(10,26,1,8,'scar');fx(10,35,9,2,'edge');fx(13,34,8,2,'brown');fx(19,21,2,11,'deep')}else{fx(10,24,2,7,'deep');fx(20,24,2,7,'deep')}
+if(side){fx(11,22,4,9,'steel');fx(12,23,2,2,'glint');fx(11,30+q/2,4,3,'boot');fx(18,33,4,5,'deep');fx(18,37+q,4,5,'steel');fx(18,41+q,6,3,'boot');fx(11,34,4,5,'deep');fx(10,39-q,5,4,'boot');fx(9,42-q,6,2,'edge')}
+else{fx(7,22,4,8,'steel');fx(7,23,3,2,'silver');fx(7,29+q/2,4,4,'boot');fx(21,22,4,8,'steel');fx(22,23,3,2,'silver');fx(21,29-q/2,4,4,'boot');fx(11,36,4,4,'deep');fx(18,36,4,4,'deep');fx(11,39+q,4,3,'steel');fx(18,39-q,4,3,'steel');fx(10,42+q,6,3,'boot');fx(17,42-q,6,3,'boot')}
+if(facing==='up'){fx(19,15,2,21,'edge');fx(20,16,2,14,'steel');fx(19,13,3,4,'brown');fx(18,16,5,1,'scar')}else{fx(9,25,2,8,'scar');fx(8,30,2,5,'brown')}
+ac.restore();actorTexture.update()}
+let facing='up';pixelHero(facing,0);actor.position.set(player.position.x,1.0,player.position.z);contact.position.set(player.position.x,.042,player.position.z);
 const radius=.27;
 function heightAt(x,z){if(x>=platform.minX&&x<=platform.maxX&&z>=platform.minZ&&z<=platform.maxZ)return topY;if(Math.abs(x-stair.x)<=stair.width/2&&z>=stair.z&&z<endZ)return Math.min(stair.count,Math.floor((z-stair.z)/stair.depth)+1)*stair.rise;return 0}
 function open(x,z){if(x< -16.8+radius||x>16.8-radius||z< -16.8+radius||z>16.8-radius||lakeD(x,z,radius)<1)return false;
@@ -151,21 +207,22 @@ function input(){let x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a'
 if(!x&&!y){x=joyX;y=joyY;try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const a=p.axes[0]||0,b=-(p.axes[1]||0);if(Math.hypot(a,b)>.19){x=a;y=b;break}}}catch{}}
 let len=Math.hypot(x,y);if(len<.12)return [0,0];return [x/len,y/len]}
 let phase=0,frame=0,lastWalking=false;
-function waterFrame(t){wc.fillStyle='#324d44';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(172,199,169,.26)':'rgba(96,134,119,.17)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
+function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.2.1',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking}};
+window.noGods={version:'0.3.0',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking}};
 engine.runRenderLoop(()=>{const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
-let walking=false;if(x||y){let dx=rX*x+fX*y,dz=rZ*x+fZ*y,angle=Math.atan2(dx,dz);player.rotation.y=angle;
+let walking=false;if(x||y){let dx=rX*x+fX*y,dz=rZ*x+fZ*y,angle=Math.atan2(dx,dz);player.rotation.y=angle;if(Math.abs(x)>Math.abs(y))facing=x>0?'right':'left';else facing=y>0?'up':'down';
 let steps=Math.max(1,Math.ceil(4.2*dt/.08));for(let i=0;i<steps;i++)walking=advance(dx*4.2*dt/steps,dz*4.2*dt/steps)||walking}
 const floor=heightAt(player.position.x,player.position.z);
 player.position.y+= (floor-player.position.y)*Math.min(1,dt*20);
-if(walking)phase+=dt*10.8;else phase=0;let stride=walking?Math.sin(phase):0;
-body.position.y=walking?Math.abs(stride)*.045:0;for(let i=0;i<2;i++){let q=i===0?stride:-stride;legs[i].hip.rotation.x=.57*q;legs[i].knee.rotation.x=Math.max(0,-q)*.32;arms[i].shoulder.rotation.x=-.43*q;arms[i].elbow.rotation.x=-.12-Math.max(0,q)*.14}cape.rotation.x=-.10+(walking?Math.sin(phase*2)*.035:0);
+if(walking)phase+=dt*9.6;else phase=0;pixelHero(facing,walking?Math.floor(phase)%4:0);
+actor.position.set(player.position.x,player.position.y+1.0,player.position.z);
+contact.position.set(player.position.x,floor+.04,player.position.z);
 lastWalking=walking;
 const target=V(player.position.x,player.position.y+1.0,player.position.z);camera.target.copyFrom(target);
-for(const tree of fadeTrees){const dx=tree.x-player.position.x,dz=tree.z-player.position.z,depth=-(dx*fX+dz*fZ),across=Math.abs(dx*rX+dz*rZ);const near=depth>-.8&&depth<5.2&&across<2.6;tree.alpha+=( (near?.20:1)-tree.alpha)*Math.min(1,dt*12);for(const mesh of tree.parts)mesh.visibility=tree.alpha}
+for(const tree of fadeTrees){const dx=tree.x-player.position.x,dz=tree.z-player.position.z,depth=-(dx*fX+dz*fZ),across=Math.abs(dx*rX+dz*rZ);const near=depth>-.3&&depth<4.4&&across<1.65;tree.alpha+=( (near?.24:1)-tree.alpha)*Math.min(1,dt*12);for(const mesh of tree.parts)mesh.visibility=tree.alpha}
 for(let q of torches){q.l.intensity=2.1+.34*Math.sin(time*7+q.phase)+.13*Math.sin(time*15);q.f.scaling.y=.48+.06*Math.sin(time*11+q.phase);q.core.scaling.y=.29+.03*Math.sin(time*9+q.phase)}
 if(frame++%13===0)waterFrame(time);s.render();if(frame===1)loading.style.display='none'});
 } catch(err){console.error(err);loading.innerHTML='Unable to enter the sanctuary.<small></small>';loading.querySelector('small').textContent=err.message||String(err)}
