@@ -26,7 +26,7 @@
 #healthHud{display:flex;gap:4px;margin-top:10px;align-items:center}#healthHud svg{width:27px;height:25px;filter:drop-shadow(0 2px 2px #080806)}#healthHud .empty .heartFill{fill:#342827}#healthHud .empty .heartShine{opacity:0}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.5.2">v0.5.2</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.5.3">v0.5.3</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><span>SWING</span></button>
 <div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -379,7 +379,7 @@ function gruntMaterial(dir,frame,hurt=false){
  const tex=new B.DynamicTexture('Grunt '+key,{width:28,height:36},s,false,B.Texture.NEAREST_SAMPLINGMODE);tex.hasAlpha=true;tex.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE);const ctx=tex.getContext();
  ctx.clearRect(0,0,28,36);ctx.save();if(dir==='left'){ctx.translate(28,0);ctx.scale(-1,1)}
  const pal=hurt?{outline:'#4a2220',dark:'#8c4334',skin:'#d19a8b',armor:'#bd7772',shine:'#efbcab',cloth:'#ab5943',boot:'#63302b',eyes:'#fff1c8'}:{outline:'#111b19',dark:'#2d3932',skin:'#899479',armor:'#596760',shine:'#a8b0a0',cloth:'#83543b',boot:'#252822',eyes:'#efc57d'};
- const stride=frame===0?0:Math.sin(frame*Math.PI/4),bob=Math.round(Math.abs(stride)); 
+ const stride=frame===0?0:Math.sin(frame*Math.PI/4),bob=Math.round(Math.abs(stride)),f=Math.round(stride*2); 
  const pp=(x,y,w,h,c)=>{ctx.fillStyle=pal[c];ctx.fillRect(x,y-bob,w,h)};
  // squat helmet, scarred eyes, broad shoulders, torn rust-red waist cloth and heavy boots
  pp(9,3,10,2,'outline');pp(7,5,14,4,'outline');pp(6,9,16,7,'outline');pp(9,5,10,2,'armor');pp(8,7,12,4,'armor');pp(9,7,7,1,'shine');pp(20,9,1,6,'dark');
@@ -388,7 +388,7 @@ function gruntMaterial(dir,frame,hurt=false){
  else{pp(8,11,12,4,'dark');pp(10,11,8,4,'skin');pp(10,12,2,1,'eyes');pp(16,12,2,1,'eyes');pp(11,15,6,1,'outline')}
  pp(5,15,18,7,'outline');pp(6,16,5,5,'armor');pp(17,16,5,5,'armor');pp(8,16,2,1,'shine');pp(12,16,4,7,'dark');pp(11,18,6,3,'armor');pp(5,21-f,4,5,'dark');pp(19,21+f,4,5,'dark');
  pp(9,23,10,7,'outline');pp(10,23,8,3,'cloth');pp(10,26,7,2,'dark');pp(11,27,6,2,'cloth');
- const f=Math.round(stride*2);pp(8,28,5,5+f,'dark');pp(15,28,5,5-f,'dark');pp(7,32+f,6,2,'boot');pp(15,32-f,6,2,'boot');
+ pp(8,28,5,5+f,'dark');pp(15,28,5,5-f,'dark');pp(7,32+f,6,2,'boot');pp(15,32-f,6,2,'boot');
  // A crooked little axe is ornamental for now, distinguishing these grunts from travelers.
  if(dir!=='up'){pp(23,17,2,9,'outline');pp(22,16,4,2,'armor');pp(23,15,3,2,'shine')}
  ctx.restore();tex.update();
@@ -508,7 +508,7 @@ let phase=0,frame=0,lastWalking=false;
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.5.2',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.5.3',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 pollAttackPad();let walking=false;if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
