@@ -14,11 +14,19 @@
 #touch{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(53px,calc(env(safe-area-inset-bottom) + 40px));width:138px;height:138px;border:1px solid #d5d0bb44;border-radius:50%;background:#161c1b60;box-shadow:inset 0 0 26px #05080666;touch-action:none;pointer-events:auto;display:block}
 #thumb{position:absolute;left:50%;top:50%;width:54px;height:54px;border:1px solid #d2c8aa88;border-radius:50%;transform:translate(-50%,-50%);background:#a9a38d38;box-shadow:0 4px 12px #080c0b55;pointer-events:none}
 #touch:before,#touch:after{content:"";position:absolute;pointer-events:none;left:50%;top:50%;background:#d2c8aa16;transform:translate(-50%,-50%)}#touch:before{width:82%;height:1px}#touch:after{height:82%;width:1px}
+#gemHud{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(24px,env(safe-area-inset-top));display:flex;align-items:center;gap:9px;color:#d5e9d3;font:600 19px Georgia,serif;text-shadow:0 2px 6px #030a08}
+.gemMark{width:15px;height:20px;clip-path:polygon(50% 0,100% 38%,77% 83%,50% 100%,23% 83%,0 38%);background:linear-gradient(125deg,#ddffe9 10%,#5ce2d6 36%,#169a9a 52%,#75dcda 77%,#245950);filter:drop-shadow(0 0 5px #4cded6)}
+#attack{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(72px,calc(env(safe-area-inset-bottom) + 59px));width:98px;height:98px;border-radius:50%;border:1px solid #d0cbb877;background:radial-gradient(circle at 50% 42%,#5b392b99,#211c19c9 75%);box-shadow:0 3px 16px #080c0b99,inset 0 0 15px #100d0a70;display:grid;place-content:center;justify-items:center;gap:3px;color:#e6deca;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#attack svg{width:34px;height:34px;filter:drop-shadow(0 1px 2px #000)}
+#attack span{font:600 9px system-ui,sans-serif;letter-spacing:.12em}
+#attack.active,#attack:active{border-color:#f5db9d;box-shadow:0 0 18px #d2b87966,inset 0 0 19px #dca45b33;background:radial-gradient(circle,#8a654999,#30201dcc)}
+@media(max-height:480px){#touch{width:112px;height:112px;bottom:28px}#thumb{width:44px;height:44px}#attack{width:80px;height:80px;bottom:43px}#attack svg{width:29px;height:29px}}
 @media(any-pointer:coarse),(max-width:700px){#touch{display:block}#hint{display:none}.footer{justify-content:flex-end}.brand{font-size:29px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; Controller left stick</span><span>0.3.1 · JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>0.4.0 · JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
+<button id="attack" type="button" aria-label="Swing sword"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><span>SWING</span></button>
 <div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
 <script>
 (() => {
@@ -189,7 +197,7 @@ const shadowMat=mat('Traveler contact shadow','#101711');shadowMat.disableLighti
 const contact=B.MeshBuilder.CreateDisc('Contact shadow',{radius:.37,tessellation:24,sideOrientation:B.Mesh.DOUBLESIDE},s);contact.rotation.x=Math.PI/2;contact.scaling.set(1,.60,1);contact.material=shadowMat;
 const ac=actorTexture.getContext();ac.imageSmoothingEnabled=false;let drawn='';
 const C={edge:'#151d20',deep:'#29302e',cloth:'#4b5650',silver:'#929f9a',glint:'#c9cfc1',skin:'#b3a28a',scar:'#ba864a',brown:'#685441',boot:'#202624',steel:'#677b78'};
-function pixelHero(facing,frame){const key=facing+':'+frame;if(key===drawn)return;drawn=key;ac.clearRect(0,0,32,48);const q=frame===1?2:frame===3?-2:0,bob=frame===1||frame===3?1:0;const fx=(x,y,w,h,c)=>{ac.fillStyle=C[c]||c;ac.fillRect(x,y-bob,w,h)};const side=facing==='left'||facing==='right',front=facing==='down';ac.save();if(facing==='left'){ac.translate(32,0);ac.scale(-1,1)}
+function pixelHero(facing,frame,swing=false){const key=facing+':'+frame+':'+swing;if(key===drawn)return;drawn=key;ac.clearRect(0,0,32,48);const q=frame===1?2:frame===3?-2:0,bob=frame===1||frame===3?1:0;const fx=(x,y,w,h,c)=>{ac.fillStyle=C[c]||c;ac.fillRect(x,y-bob,w,h)};const side=facing==='left'||facing==='right',front=facing==='down';ac.save();if(facing==='left'){ac.translate(32,0);ac.scale(-1,1)}
 // Hood silhouette, folded cloth, cloak, and warm leather details.
 fx(12,5,8,2,'edge');fx(10,7,12,3,'deep');fx(9,10,14,10,'edge');fx(11,8,10,4,'cloth');fx(10,12,2,7,'cloth');fx(12,10,8,2,'steel');fx(19,12,2,6,'deep');
 if(front){fx(12,13,8,5,'deep');fx(14,13,5,5,'skin');fx(14,14,1,1,'edge');fx(18,14,1,1,'edge');fx(13,18,7,2,'scar')}else if(side){fx(18,12,4,6,'deep');fx(20,14,2,3,'skin');fx(21,14,1,1,'edge');fx(17,18,7,2,'scar')}else{fx(12,11,7,7,'cloth');fx(12,17,8,3,'deep');fx(17,11,2,5,'deep')}
@@ -197,7 +205,7 @@ fx(9,19,14,15,'edge');fx(10,19,12,4,'steel');fx(10,20,3,2,'glint');fx(12,23,8,8,
 if(!front){fx(9,23,4,13,'brown');fx(10,26,1,8,'scar');fx(10,35,9,2,'edge');fx(13,34,8,2,'brown');fx(19,21,2,11,'deep')}else{fx(10,24,2,7,'deep');fx(20,24,2,7,'deep')}
 if(side){fx(11,22,4,9,'steel');fx(12,23,2,2,'glint');fx(11,30+q/2,4,3,'boot');fx(18,33,4,5,'deep');fx(18,37+q,4,5,'steel');fx(18,41+q,6,3,'boot');fx(11,34,4,5,'deep');fx(10,39-q,5,4,'boot');fx(9,42-q,6,2,'edge')}
 else{fx(7,22,4,8,'steel');fx(7,23,3,2,'silver');fx(7,29+q/2,4,4,'boot');fx(21,22,4,8,'steel');fx(22,23,3,2,'silver');fx(21,29-q/2,4,4,'boot');fx(11,36,4,4,'deep');fx(18,36,4,4,'deep');fx(11,39+q,4,3,'steel');fx(18,39-q,4,3,'steel');fx(10,42+q,6,3,'boot');fx(17,42-q,6,3,'boot')}
-if(facing==='up'){fx(19,15,2,21,'edge');fx(20,16,2,14,'steel');fx(19,13,3,4,'brown');fx(18,16,5,1,'scar')}else{fx(9,25,2,8,'scar');fx(8,30,2,5,'brown')}
+if(swing){fx(22,21,5,3,'steel');fx(24,23,4,3,'silver');fx(26,25,3,3,'boot')}else{fx(24,29,2,4,'boot');fx(9,25,2,8,'scar')}
 ac.restore();actorTexture.update()}
 let facing='up';pixelHero(facing,0);actor.position.set(player.position.x,1.0,player.position.z);contact.position.set(player.position.x,.042,player.position.z);
 const radius=.27;
@@ -209,15 +217,98 @@ function advance(dx,dz){let x=player.position.x,z=player.position.z,startX=x,sta
 if(canStep(x+dx,z+dz,startY)){x+=dx;z+=dz;moved=true}
 else{if(canStep(x+dx,z,startY)){x+=dx;moved=true}if(canStep(x,z+dz,heightAt(x,z))){z+=dz;moved=true}}
 player.position.x=x;player.position.z=z;return Math.hypot(x-startX,z-startZ)>.00001}
+// LEVEL 1 — authored, independently cuttable clumps. Existing decorative grasses remain scenery.
+const grassPatches=[],gems=[],grassBits=[];
+const cutGrassMat=mat('Harvestable grass','#c0d864');cutGrassMat.backFaceCulling=false;cutGrassMat.specularColor=new B.Color3(.095,.12,.055);
+const stubbleMat=mat('Cut grass stubble','#74794d');stubbleMat.backFaceCulling=false;
+const gemMat=mat('Sanctuary gem','#72e6eb','#198e98');gemMat.specularColor=new B.Color3(.85,.99,.94);gemMat.specularPower=92;
+const gemCountLabel=document.getElementById('gemCount'),attackBtn=document.getElementById('attack');
+const gameplay={swingDuration:.30,swingCooldown:.38,reach:1.74,halfAngle:Math.PI*.38,pickupRadius:.69,dropChance:.65};
+let gemCount=0,swingCount=0,attackPending=false,swingElapsed=0,cooldown=0,attacking=false,hitApplied=false,attackAngle=0,attackFacing='up',walkAngle=0,gameClock=0,padAttackHeld=false;
+const patchLayout=[
+ [-2.7,-9.15,1],[-4.48,-10.4,1],[-1.8,-11.4,.65],[-3.9,-12.4,.65],
+ [-5.25,-7.9,.65],[-2.1,-5.9,.65],[-4.85,-4.5,.65],[-2.05,-3.15,.65],
+ [-3.9,-2.6,.65],[-.75,-.9,.65],[-3.65,.2,.65],[-2.75,2.75,.65],
+ [1.45,3.05,.65],[-1.5,9.25,.65],[1.4,9.6,.65],[-2.15,10.45,.65],[2.2,12.7,.65],
+ [-6.5,-4.6,.65],[-8.1,-4.6,.65],[-8.1,-2.05,.65],[-11.3,.8,.65],
+ [-9.45,2.85,.65],[-10.6,5.6,.65],[-7.2,5.45,.65],[1.9,-7.9,.65],
+ [2.0,-1.8,.65],[2.15,2.3,.65],[7.35,5.15,.65]
+];
+function makeCutPatch(x,z,chance,id){const y=heightAt(x,z);if(!open(x,z)||lakeD(x,z,.45)<1)return;
+ const ps=[],uv=[],colors=[],indices=[],norm=[];
+ // Folded, tapered blades with varied heights and lit tips in a recognizable circular clump.
+ for(let i=0;i<36;i++){
+  const a=hash(id*91+i,31)*Math.PI*2,rr=Math.sqrt(hash(id*91+i,42))*.34,bx=Math.cos(a)*rr,bz=Math.sin(a)*rr;
+  const yaw=a+hash(id*71+i,93)*1.9,h=.42+hash(id*31+i,12)*.40,w=.065+hash(id*81+i,4)*.045;
+  const dx=Math.cos(yaw),dz=Math.sin(yaw),px=-dz,pz=dx,bend=.11+hash(id*27+i,22)*.22,k=ps.length/3;
+  ps.push(bx-px*w*.48,0,bz-pz*w*.48,bx+px*w*.48,0,bz+pz*w*.48,
+    bx+dx*bend*.35-px*w*.34,h*.55,bz+dz*bend*.35-pz*w*.34,
+    bx+dx*bend*.35+px*w*.34,h*.55,bz+dz*bend*.35+pz*w*.34,
+    bx+dx*bend,h,bz+dz*bend);
+  uv.push(0,0,1,0,0,.55,1,.55,.5,1);
+  const tint=.78+hash(id*29+i,51)*.25;
+  colors.push(.45*tint,.56*tint,.28*tint,1,.45*tint,.56*tint,.28*tint,1,.72*tint,.93*tint,.46*tint,1,.76*tint,.96*tint,.48*tint,1,1,1,.67,1);
+  indices.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4);
+ }
+ B.VertexData.ComputeNormals(ps,indices,norm);const mesh=new B.Mesh('Cuttable grass '+id,s),vd=new B.VertexData();vd.positions=ps;vd.uvs=uv;vd.indices=indices;vd.normals=norm;vd.colors=colors;vd.applyToMesh(mesh);
+ mesh.material=cutGrassMat;mesh.receiveShadows=true;mesh.position.set(x,y+.028,z);mesh.isPickable=false;
+ grassPatches.push({id,x,z,y,chance,mesh,cut:false});
+}
+patchLayout.forEach(([x,z,chance],id)=>makeCutPatch(x,z,chance,id));
+function dropGem(patch){
+ const mesh=B.MeshBuilder.CreatePolyhedron('Dropped gem',{type:1,size:1},s);mesh.material=gemMat;mesh.scaling.set(.235,.37,.235);mesh.isPickable=false;
+ const g={x:patch.x,z:patch.z,y:patch.y,mesh,born:gameClock,phase:Math.random()*Math.PI*2};mesh.position.set(g.x,g.y+.29,g.z);gems.push(g);
+}
+function grassDebris(patch){for(let i=0;i<5;i++){const mesh=B.MeshBuilder.CreateBox('Grass clipping',{width:.075,height:.23,depth:.045},s);mesh.material=cutGrassMat;mesh.isPickable=false;mesh.position.set(patch.x,patch.y+.42,patch.z);
+ const a=Math.random()*Math.PI*2,v=.9+Math.random()*1.1;grassBits.push({mesh,vx:Math.cos(a)*v,vy:1.2+Math.random(),vz:Math.sin(a)*v,life:.48})}}
+function cutPatch(p){if(p.cut)return false;p.cut=true;p.mesh.scaling.y=.14;p.mesh.material=stubbleMat;grassDebris(p);if(Math.random()<p.chance)dropGem(p);return true}
+function clearSwingPath(x,z,tx,tz,baseY){const dist=Math.hypot(tx-x,tz-z);for(let t=.20;t<.92;t+=.20){if(!open(x+(tx-x)*t,z+(tz-z)*t)||Math.abs(heightAt(x+(tx-x)*t,z+(tz-z)*t)-baseY)>.29)return false}return true}
+function swingHits(){const x=player.position.x,z=player.position.z,y=heightAt(x,z),fx=Math.sin(attackAngle),fz=Math.cos(attackAngle),cos=Math.cos(gameplay.halfAngle);
+ for(const p of grassPatches){if(p.cut||Math.abs(p.y-y)>.30)continue;const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);
+  if(d>gameplay.reach+.24)continue;if(d>.52&&(dx*fx+dz*fz)/d<cos)continue;
+  if(clearSwingPath(x,z,p.x,p.z,y))cutPatch(p);
+ }}
+// An actual blade attached to a pivot at the right hand. The 3D sweep points where the player faces.
+const steelBlade=mat('Sword blade','#b5c8cb','#17232a'),bladeEdge=mat('Sharpened sword edge','#edf1db','#354955'),hilt=mat('Sword grip','#554335'),gold=mat('Bronze sword guard','#b99761');
+steelBlade.specularColor=new B.Color3(.65,.7,.72);steelBlade.specularPower=95;
+const swordRoot=new B.TransformNode('Sword pivot',s);
+function weaponPart(name,x,y,z,w,h,d,m){const v=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);v.material=m;v.parent=swordRoot;v.position.set(x,y,z);v.isPickable=false;return v}
+weaponPart('Sword hilt',0,0,.02,.09,.09,.26,hilt);weaponPart('Sword pommel',0,0,-.12,.125,.10,.08,gold);
+weaponPart('Crossguard',0,0,.16,.28,.08,.075,gold);weaponPart('Sword steel',0,0,.62,.125,.055,.85,steelBlade);
+weaponPart('Polished edge',-.061,.017,.61,.025,.035,.82,bladeEdge);weaponPart('Polished edge',.061,.017,.61,.025,.035,.82,bladeEdge);
+const tip=B.MeshBuilder.CreateCylinder('Sword point',{height:.22,diameterTop:0,diameterBottom:.13,tessellation:4},s);tip.parent=swordRoot;tip.position.z=1.12;tip.rotation.x=Math.PI/2;tip.material=bladeEdge;tip.isPickable=false;
+// A tapered curved trail follows the blade; the hit cone matches the visible sweep.
+const slashRoot=new B.TransformNode('Sword sweep',s),slashMat=mat('Sword slash','#f5e8c8','#c4b98d'),edgeMat=mat('Sword slash edge','#fff7da','#ddd5ad');
+slashMat.disableLighting=true;slashMat.alpha=.23;slashMat.backFaceCulling=false;slashMat.disableDepthWrite=true;edgeMat.disableLighting=true;edgeMat.alpha=.7;edgeMat.backFaceCulling=false;edgeMat.disableDepthWrite=true;
+function slashBand(name,inner,outer,material){const a=[],b=[];for(let i=0;i<=18;i++){const t=i/18,theta=-.93+t*.93,r0=outer-(outer-inner)*Math.sin(t*Math.PI*.90);a.push(V(Math.sin(theta)*r0,0,Math.cos(theta)*r0));b.push(V(Math.sin(theta)*outer,0,Math.cos(theta)*outer))}const m=B.MeshBuilder.CreateRibbon(name,{pathArray:[a,b],sideOrientation:B.Mesh.DOUBLESIDE},s);m.material=material;m.parent=slashRoot;m.isPickable=false;return m}
+slashBand('Broad slash trail',.96,1.66,slashMat);slashBand('Bright sword rim',1.56,1.69,edgeMat);slashRoot.setEnabled(false);
+function queueAttack(){if(!attacking&&cooldown<=0)attackPending=true}
+function beginAttack(){if(attacking||cooldown>0)return;attacking=true;swingElapsed=0;hitApplied=false;attackAngle=walkAngle;attackFacing=facing;cooldown=gameplay.swingCooldown;swingCount++;attackBtn.classList.add('active')}
+function updateGameplay(dt,time){
+ gameClock+=dt;cooldown=Math.max(0,cooldown-dt);
+ if(attackPending){attackPending=false;beginAttack()}
+ if(attacking){swingElapsed+=dt;if(!hitApplied&&swingElapsed>=.125){hitApplied=true;swingHits()}if(swingElapsed>=gameplay.swingDuration){attacking=false;attackBtn.classList.remove('active')}}
+ const a=attacking?attackAngle:walkAngle;let progress=Math.min(1,swingElapsed/gameplay.swingDuration);
+ const yaw=attacking?a-gameplay.halfAngle+progress*2*gameplay.halfAngle:a+.77;
+ swordRoot.position.set(player.position.x+Math.cos(a)*.23,player.position.y+.73,player.position.z-Math.sin(a)*.23);
+ swordRoot.rotation.set(attacking?-.08:.59,yaw,attacking?.05:-.13);
+ slashRoot.setEnabled(attacking&&progress>.08&&progress<1);slashRoot.position.set(player.position.x,player.position.y+.75,player.position.z);slashRoot.rotation.y=yaw;
+ if(attacking){slashMat.alpha=.26*Math.sin(Math.PI*progress);edgeMat.alpha=.76*Math.sin(Math.PI*progress)}
+ for(let i=gems.length-1;i>=0;i--){const g=gems[i],age=gameClock-g.born;g.mesh.rotation.y+=dt*2.1;g.mesh.position.y=g.y+.31+Math.sin(time*3.6+g.phase)*.075+Math.max(0,.17-age)*2;
+  if(age>.20&&Math.abs(heightAt(player.position.x,player.position.z)-g.y)<=.32&&Math.hypot(player.position.x-g.x,player.position.z-g.z)<gameplay.pickupRadius){g.mesh.dispose();gems.splice(i,1);gemCount++;gemCountLabel.textContent=String(gemCount)}}
+ for(let i=grassBits.length-1;i>=0;i--){const q=grassBits[i];q.life-=dt;if(q.life<=0){q.mesh.dispose();grassBits.splice(i,1);continue}q.vy-=dt*6;q.mesh.position.x+=q.vx*dt;q.mesh.position.y+=q.vy*dt;q.mesh.position.z+=q.vz*dt;q.mesh.rotation.x+=dt*8;q.mesh.rotation.z+=dt*6;q.mesh.scaling.setAll(Math.min(1,q.life*5))}
+}
+attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();queueAttack()});attackBtn.addEventListener('click',e=>{if(e.detail===0)queueAttack()});
+function pollAttackPad(){let held=false;try{for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(p&&p.buttons&&p.buttons[2]&&p.buttons[2].pressed){held=true;break}}}catch{}if(held&&!padAttackHeld)queueAttack();padAttackHeld=held}
 canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
 const keys=new Set();const keyNames=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}});
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 let pointer=null,joyX=0,joyY=0;
 const joystick=document.getElementById('touch'),thumb=document.getElementById('thumb');
-function reset(){keys.clear();pointer=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'}
+function reset(){keys.clear();pointer=null;joyX=joyY=0;attackPending=false;padAttackHeld=false;thumb.style.transform='translate(-50%,-50%)'}
 window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
-function joystickMove(e){let b=joystick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,max=(b.width-54)/2,len=Math.hypot(x,y),q=len>max?max/len:1;joyX=x*q/max;joyY=-y*q/max;thumb.style.transform='translate(calc(-50% + '+x*q+'px), calc(-50% + '+y*q+'px))'}
+function joystickMove(e){let b=joystick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,max=(b.width-(thumb.getBoundingClientRect?.().width||54))/2,len=Math.hypot(x,y),q=len>max?max/len:1;joyX=x*q/max;joyY=-y*q/max;thumb.style.transform='translate(calc(-50% + '+x*q+'px), calc(-50% + '+y*q+'px))'}
 joystick.addEventListener('pointerdown',e=>{if(pointer!==null)return;pointer=e.pointerId;joystick.setPointerCapture(pointer);joystickMove(e);e.preventDefault()});joystick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)joystickMove(e)});for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(event,e=>{if(e.pointerId===pointer){pointer=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'}});
 function input(){let x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),y=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
 if(!x&&!y){x=joyX;y=joyY;try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const a=p.axes[0]||0,b=-(p.axes[1]||0);if(Math.hypot(a,b)>.19){x=a;y=b;break}}}catch{}}
@@ -226,14 +317,14 @@ let phase=0,frame=0,lastWalking=false;
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.3.1',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking}};
+window.noGods={version:'0.4.0',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))}};
 engine.runRenderLoop(()=>{const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
-let walking=false;if(x||y){let dx=rX*x+fX*y,dz=rZ*x+fZ*y,angle=Math.atan2(dx,dz);player.rotation.y=angle;if(Math.abs(x)>Math.abs(y))facing=x>0?'right':'left';else facing=y>0?'up':'down';
+pollAttackPad();let walking=false;if(x||y){let dx=rX*x+fX*y,dz=rZ*x+fZ*y,angle=Math.atan2(dx,dz);player.rotation.y=angle;walkAngle=angle;if(Math.abs(x)>Math.abs(y))facing=x>0?'right':'left';else facing=y>0?'up':'down';
 let steps=Math.max(1,Math.ceil(4.2*dt/.08));for(let i=0;i<steps;i++)walking=advance(dx*4.2*dt/steps,dz*4.2*dt/steps)||walking}
 const floor=heightAt(player.position.x,player.position.z);
 player.position.y+= (floor-player.position.y)*Math.min(1,dt*20);
-if(walking)phase+=dt*9.6;else phase=0;pixelHero(facing,walking?Math.floor(phase)%4:0);
+updateGameplay(dt,time);if(walking)phase+=dt*9.6;else phase=0;pixelHero(attacking?attackFacing:facing,attacking?0:walking?Math.floor(phase)%4:0,attacking);
 actor.position.set(player.position.x,player.position.y+1.0,player.position.z);
 contact.position.set(player.position.x,floor+.04,player.position.z);
 lastWalking=walking;
