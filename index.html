@@ -27,7 +27,7 @@
 #deathScreen{position:absolute;inset:0;z-index:8;background:#101713dd;display:none;place-content:center;text-align:center;gap:18px;font:24px Georgia;color:#e3dcc7;pointer-events:auto}#deathScreen button{padding:12px 24px;background:#43352a;color:#eee0c5;border:1px solid #a99879;border-radius:5px;font:16px Georgia}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.5.5">v0.5.5</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.5.6">v0.5.6</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><span>SWING</span></button>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -377,8 +377,8 @@ function renderHealth(){healthHud.innerHTML=Array.from({length:maxHearts},(_,i)=
 function damagePlayer(e){if(invulnerable>0||defeated)return;const dx=player.position.x-e.x,dz=player.position.z-e.z,len=Math.hypot(dx,dz)||1;knockX=dx/len;knockZ=dz/len;knockTime=.20;resetSlide();health=Math.max(0,health-1);invulnerable=1;renderHealth();if(!health){defeated=true;document.getElementById('deathScreen').style.display='grid';}}
 renderHealth();
 const enemies=[],gruntFrames=new Map();
-function gruntMaterial(dir,frame,hurt=false){
- const key=dir+':'+frame+':'+hurt;if(gruntFrames.has(key))return gruntFrames.get(key);
+function gruntMaterial(dir,frame,hurt=false,attack=0){
+ const key=dir+':'+frame+':'+hurt+':'+attack;if(gruntFrames.has(key))return gruntFrames.get(key);
  const tex=new B.DynamicTexture('Grunt '+key,{width:28,height:36},s,false,B.Texture.NEAREST_SAMPLINGMODE);tex.hasAlpha=true;tex.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE);const ctx=tex.getContext();
  ctx.clearRect(0,0,28,36);ctx.save();if(dir==='left'){ctx.translate(28,0);ctx.scale(-1,1)}
  const pal=hurt?{outline:'#4a2220',dark:'#8c4334',skin:'#d19a8b',armor:'#bd7772',shine:'#efbcab',cloth:'#ab5943',boot:'#63302b',eyes:'#fff1c8'}:{outline:'#111b19',dark:'#2d3932',skin:'#899479',armor:'#596760',shine:'#a8b0a0',cloth:'#83543b',boot:'#252822',eyes:'#efc57d'};
@@ -393,14 +393,14 @@ function gruntMaterial(dir,frame,hurt=false){
  pp(9,23,10,7,'outline');pp(10,23,8,3,'cloth');pp(10,26,7,2,'dark');pp(11,27,6,2,'cloth');
  pp(8,28,5,5+f,'dark');pp(15,28,5,5-f,'dark');pp(7,32+f,6,2,'boot');pp(15,32-f,6,2,'boot');
  // A crooked little axe is ornamental for now, distinguishing these grunts from travelers.
- if(dir!=='up'){pp(23,17,2,9,'outline');pp(22,16,4,2,'armor');pp(23,15,3,2,'shine')}
+ if(attack){ctx.save();ctx.translate(21,19-bob);ctx.rotate(attack===1?-2.1:attack===2?-.9:1.1);ctx.fillStyle=pal.outline;ctx.fillRect(-1,-10,3,15);ctx.fillStyle=pal.armor;ctx.fillRect(-4,-12,8,5);ctx.fillStyle=pal.shine;ctx.fillRect(-4,-12,7,2);ctx.restore();if(attack===3){ctx.strokeStyle='#e7d7ad';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(18,18,9,-1.1,1.1);ctx.stroke();}}else if(dir!=='up'){pp(23,17,2,9,'outline');pp(22,16,4,2,'armor');pp(23,15,3,2,'shine')}
  ctx.restore();tex.update();
  const material=new B.StandardMaterial('Grunt sprite '+key,s);material.diffuseTexture=tex;material.useAlphaFromDiffuseTexture=true;material.disableLighting=true;material.diffuseColor=B.Color3.Black();material.emissiveTexture=tex;material.emissiveColor=B.Color3.White();material.specularColor=B.Color3.Black();material.backFaceCulling=false;material.transparencyMode=B.Material.MATERIAL_ALPHATEST;material.alphaCutOff=.35;
  gruntFrames.set(key,material);return material;
 }
 // Prepare the walking and flash frames once, then share between all nine small enemies.
 for(const dir of ['up','down','left','right'])for(const f of [0,1,2,3,4,5,6,7])gruntMaterial(dir,f,false);
-for(const dir of ['up','down','left','right'])gruntMaterial(dir,0,true);
+for(const dir of ['up','down','left','right']){gruntMaterial(dir,0,true);for(let a=1;a<=3;a++)gruntMaterial(dir,0,false,a);}
 const gruntSpawns=[[-1.85,.1],[1.9,-1.1],[.85,1.65]];
 function spawnGrunt(c,offset,id){let x=c.x+offset[0],z=c.z+offset[1];if(!open(x,z)){let found=false;for(const [dx,dz] of [[.4,.3],[-.4,.3],[.6,-.3],[-.6,-.4],[0,.7]])if(open(x+dx,z+dz)){x+=dx;z+=dz;found=true;break}if(!found)return}
  const y=heightAt(x,z),sprite=B.MeshBuilder.CreatePlane('Grunt '+id,{width:.79,height:1.10,sideOrientation:B.Mesh.DOUBLESIDE},s);sprite.billboardMode=B.Mesh.BILLBOARDMODE_ALL;sprite.material=gruntMaterial('down',0);sprite.position.set(x,y+.745,z);sprite.isPickable=false;
@@ -420,16 +420,16 @@ function updateGrunts(dt,time){invulnerable=Math.max(0,invulnerable-dt);for(cons
  const px=player.position.x-e.x,pz=player.position.z-e.z,d=Math.hypot(px,pz),homeDist=Math.hypot(e.x-e.homeX,e.z-e.homeZ);
  const inRange=Math.abs(heightAt(player.position.x,player.position.z)-e.y)<.35&&homeDist<7.2&&Math.hypot(player.position.x-e.homeX,player.position.z-e.homeZ)<7.1;
  e.aggro=inRange&&(d<(e.aggro?5.9:4.7));
- e.attackCooldown=Math.max(0,(e.attackCooldown||0)-dt);if(e.hurt>0){e.hurt=Math.max(0,e.hurt-dt);e.moving=false;e.windup=0}
+ e.attackCooldown=Math.max(0,(e.attackCooldown||0)-dt);e.strike=Math.max(0,(e.strike||0)-dt);if(e.hurt>0){e.hurt=Math.max(0,e.hurt-dt);e.moving=false;e.windup=0;e.strike=0}
  else{
   const tx=e.aggro?player.position.x:e.homeX+Math.cos(time*.55+e.phase)*.95,tz=e.aggro?player.position.z:e.homeZ+Math.sin(time*.55+e.phase)*.85;
   const dx=tx-e.x,dz=tz-e.z,len=Math.hypot(dx,dz),max=e.aggro?1.75:.8;
-  if(e.aggro&&d<.90){e.moving=false;if(e.attackCooldown<=0&&clearSwingPath(e.x,e.z,player.position.x,player.position.z,e.y)){e.windup=(e.windup||0)+dt;if(e.windup>=.30){damagePlayer(e);e.attackCooldown=1.25;e.windup=0;}}if(Math.abs(px)>Math.abs(pz))e.dir=px>0?'right':'left';else e.dir=pz>0?'up':'down'}
+  if(e.aggro&&d<.90){e.moving=false;if(e.attackCooldown<=0&&clearSwingPath(e.x,e.z,player.position.x,player.position.z,e.y)){e.windup=(e.windup||0)+dt;if(e.windup>=.30){damagePlayer(e);e.strike=.24;e.attackCooldown=1.25;e.windup=0;}}if(Math.abs(px)>Math.abs(pz))e.dir=px>0?'right':'left';else e.dir=pz>0?'up':'down'}
   else {e.windup=0;e.moving=len>.1&&moveGrunt(e,dx/len*Math.min(len,max*dt),dz/len*Math.min(len,max*dt));}
  }
  e.walkBlend=(e.walkBlend||0)+((e.moving?1:0)-(e.walkBlend||0))*(1-Math.exp(-dt*12));if(e.moving)e.walk+=dt*(e.aggro?15:10);else if(e.walkBlend<.05)e.walk=0;
- const material=gruntMaterial(e.dir,e.hurt>0?0:Math.floor(e.walk)%8,e.hurt>0);if(e.sprite.material!==material)e.sprite.material=material;
- e.sprite.scaling.y=1-Math.min(.12,(e.windup||0)*.4);e.sprite.position.set(e.x,e.y+.745+Math.abs(Math.sin(e.walk*Math.PI/4))*.035*e.walkBlend,e.z);e.contactShadow.position.set(e.x,e.y+.052,e.z);
+ const attackPose=e.hurt>0?0:e.strike>0?3:e.windup>0?(e.windup<.17?1:2):0;const material=gruntMaterial(e.dir,e.hurt>0||attackPose?0:Math.floor(e.walk)%8,e.hurt>0,attackPose);if(e.sprite.material!==material)e.sprite.material=material;
+ e.sprite.scaling.y=1-Math.min(.12,(e.windup||0)*.4)+(e.strike>0?.08*Math.sin(e.strike/.24*Math.PI):0);e.sprite.position.set(e.x,e.y+.745+Math.abs(Math.sin(e.walk*Math.PI/4))*.035*e.walkBlend,e.z);e.contactShadow.position.set(e.x,e.y+.052,e.z);
 }}
 function hitGrunts(x,z,y,from,to){for(const e of enemies){if(e.dead||e.lastHitSwing===swingCount||Math.abs(e.y-y)>.35)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);
  if(d>gameplay.reach+.25||!sweepContains(dx,dz,d,from,to)||!clearSwingPath(x,z,e.x,e.z,y))continue;
@@ -511,7 +511,7 @@ let phase=0,frame=0,lastWalking=false;
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.5.5',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.5.6',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 pollAttackPad();let walking=false;if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!canStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
