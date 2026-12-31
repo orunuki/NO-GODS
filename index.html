@@ -27,7 +27,7 @@
 #deathScreen{position:absolute;inset:0;z-index:8;background:#101713dd;display:none;place-content:center;text-align:center;gap:18px;font:24px Georgia;color:#e3dcc7;pointer-events:auto}#deathScreen button{padding:12px 24px;background:#43352a;color:#eee0c5;border:1px solid #a99879;border-radius:5px;font:16px Georgia}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.4">v0.6.4</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.5">v0.6.5</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><span>SWING</span></button>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -414,7 +414,7 @@ const heartPath='M12 20 3 11C-3 4 5 -2 12 5 19 -2 27 4 21 11Z';
 function renderHealth(){healthHud.innerHTML=Array.from({length:maxHearts},(_,i)=>{const hp=Math.max(0,Math.min(4,health-i*4));return '<svg viewBox="0 0 24 22" aria-hidden="true"><defs><clipPath id="heartClip'+i+'"><path d="'+heartPath+'"/></clipPath></defs><path d="'+heartPath+'" fill="#342827"/><g clip-path="url(#heartClip'+i+')"><rect width="'+(hp*6)+'" height="22" fill="#c92f3d"/></g><path d="'+heartPath+'" fill="none" stroke="#201719" stroke-width="2" stroke-linejoin="round"/></svg>'}).join('');healthHud.setAttribute('aria-label','Health: '+health+' of '+maxHealth+' hit points')}
 function damagePlayer(e){if(invulnerable>0||defeated)return;const dx=player.position.x-e.x,dz=player.position.z-e.z,len=Math.hypot(dx,dz)||1;knockX=dx/len;knockZ=dz/len;knockTime=.20;resetSlide();health=Math.max(0,health-1);invulnerable=1;renderHealth();if(!health){defeated=true;document.getElementById('deathScreen').style.display='grid';}}
 renderHealth();
-const enemies=[],gruntFrames=new Map();
+const enemies=[],gruntFrames=new Map(),splitBodies=[];
 function gruntMaterial(dir,frame,hurt=false,attack=0){
  const key=dir+':'+frame+':'+hurt+':'+attack;if(gruntFrames.has(key))return gruntFrames.get(key);
  const tex=new B.DynamicTexture('Grunt '+key,{width:28,height:36},s,false,B.Texture.NEAREST_SAMPLINGMODE);tex.hasAlpha=true;tex.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE);const ctx=tex.getContext();
@@ -435,6 +435,41 @@ function gruntMaterial(dir,frame,hurt=false,attack=0){
  ctx.restore();tex.update();
  const material=new B.StandardMaterial('Grunt sprite '+key,s);material.diffuseTexture=tex;material.useAlphaFromDiffuseTexture=true;material.disableLighting=true;material.diffuseColor=B.Color3.Black();material.emissiveTexture=tex;material.emissiveColor=B.Color3.White();material.specularColor=B.Color3.Black();material.backFaceCulling=false;material.transparencyMode=B.Material.MATERIAL_ALPHATEST;material.alphaCutOff=.35;
  gruntFrames.set(key,material);return material;
+}
+// A finishing hit separates the current pixel sprite at its waist.
+// Each half owns its cropped texture and mesh until it lands and fades away.
+function splitGrunt(e,dx,dz){
+ const source=e.sprite.material.diffuseTexture.getContext().canvas;
+ const screenRightX=-Math.sin(camera.alpha),screenRightZ=Math.cos(camera.alpha);
+ const side=(dx*screenRightX+dz*screenRightZ)<0?-1:1;
+ const h=1.10*e.sprite.scaling.y,center=e.sprite.position.y,sinBeta=Math.sin(camera.beta);
+ for(const part of [{top:0,rows:23,sign:side,speed:1.55,kick:1.5},{top:23,rows:13,sign:-side,speed:.7,kick:.35}]){
+  const tex=new B.DynamicTexture('Split grunt pixels',{width:28,height:part.rows},s,false,B.Texture.NEAREST_SAMPLINGMODE);
+  tex.hasAlpha=true;tex.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE);
+  const ctx=tex.getContext();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(source,0,part.top,28,part.rows,0,0,28,part.rows);tex.update();
+  const material=new B.StandardMaterial('Split grunt piece',s);material.diffuseTexture=tex;material.emissiveTexture=tex;material.useAlphaFromDiffuseTexture=true;
+  material.disableLighting=true;material.diffuseColor=B.Color3.Black();material.emissiveColor=B.Color3.White();material.specularColor=B.Color3.Black();material.backFaceCulling=false;
+  material.transparencyMode=B.Material.MATERIAL_ALPHATESTANDBLEND;material.alphaCutOff=.15;
+  const height=h*part.rows/36,mesh=B.MeshBuilder.CreatePlane('Split grunt half',{width:.79,height,sideOrientation:B.Mesh.DOUBLESIDE},s);
+  mesh.material=material;mesh.billboardMode=B.Mesh.BILLBOARDMODE_ALL;mesh.isPickable=false;
+  const startY=center+(18-part.top-part.rows/2)*h/36/sinBeta;
+  const groundY=e.y+height/2/sinBeta+.025;
+  mesh.position.set(e.x,startY,e.z);
+  splitBodies.push({mesh,material,tex,age:0,groundY,vy:part.kick,vx:screenRightX*part.sign*part.speed,vz:screenRightZ*part.sign*part.speed});
+ }
+}
+function updateSplitBodies(dt){
+ for(let i=splitBodies.length-1;i>=0;i--){
+  const p=splitBodies[i];p.age+=dt;
+  if(p.age>=.90){p.mesh.dispose();p.material.dispose();p.tex.dispose();splitBodies.splice(i,1);continue}
+  const nx=p.mesh.position.x+p.vx*dt,nz=p.mesh.position.z+p.vz*dt;
+  if(canStep(nx,nz,heightAt(p.mesh.position.x,p.mesh.position.z))){p.mesh.position.x=nx;p.mesh.position.z=nz}else{p.vx=0;p.vz=0}
+  p.vx*=Math.exp(-dt*3.5);p.vz*=Math.exp(-dt*3.5);p.vy-=dt*9;
+  p.mesh.position.y=Math.max(p.groundY,p.mesh.position.y+p.vy*dt);
+  if(p.mesh.position.y<=p.groundY)p.vy=0;
+  p.material.alpha=1-clamp((p.age-.52)/.38);
+ }
 }
 // Prepare the walking and flash frames once, then share between all nine small enemies.
 for(const dir of ['up','down','left','right'])for(const f of [0,1,2,3,4,5,6,7])gruntMaterial(dir,f,false);
@@ -471,7 +506,7 @@ function updateGrunts(dt,time){invulnerable=Math.max(0,invulnerable-dt);for(cons
 }}
 function hitGrunts(x,z,y,from,to){for(const e of enemies){if(e.dead||e.lastHitSwing===swingCount||Math.abs(e.y-y)>.35)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);
  if(d>gameplay.reach+.25||!sweepContains(dx,dz,d,from,to)||!clearSwingPath(x,z,e.x,e.z,y))continue;
- e.lastHitSwing=swingCount;e.hp--;e.hurt=.20;e.windup=0;e.strike=0;e.attackCooldown=Math.max(e.attackCooldown||0,.35);if(e.hp<=0){e.dead=true;e.aggro=false;e.moving=false;e.sprite.setEnabled(false);e.contactShadow.setEnabled(false);dropGem(e,2)}
+ e.lastHitSwing=swingCount;e.hp--;e.hurt=.20;e.windup=0;e.strike=0;e.attackCooldown=Math.max(e.attackCooldown||0,.35);if(e.hp<=0){e.dead=true;e.aggro=false;e.moving=false;splitGrunt(e,dx,dz);e.sprite.setEnabled(false);e.contactShadow.setEnabled(false);dropGem(e,2)}
  else if(d>.001){for(let j=0;j<4;j++)if(!moveGrunt(e,dx/d*.095,dz/d*.095))break}
  }}
 // An actual blade attached to a pivot at the right hand. The 3D sweep points where the player faces.
@@ -554,7 +589,7 @@ let walkDistance=0,frame=0,lastWalking=false,cameraFloor=0;
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.6.4',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.6.5',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get splitPieces(){return splitBodies.length},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 pollAttackPad();let walking=false,travel=0;if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!canStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
@@ -570,7 +605,7 @@ const floor=heightAt(player.position.x,player.position.z);
 // Keep boots on the terrain; smooth only camera height through the stairs.
 player.position.y=floor;
 walkDistance=walking?(walkDistance+travel)%strideLength:0;
-updateGameplay(dt,time);updateGrunts(dt,time);
+updateGameplay(dt,time);updateGrunts(dt,time);updateSplitBodies(dt);
 const pose=walking?Math.min(gait.length-1,Math.floor(walkDistance/strideLength*gait.length)):-1;
 pixelHero(attacking?attackFacing:facing,pose,attacking);
 actor.position.set(player.position.x,floor+heroGroundOffset,player.position.z);actor.visibility=invulnerable>0&&Math.floor(invulnerable*14)%2===0?.12:1;
