@@ -71,6 +71,16 @@
 #attack.doorway .doorIcon{display:block}
 #recorderHud{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(86px,calc(env(safe-area-inset-top) + 66px));padding:5px 9px;border:1px solid #8ca395;background:#16251deb;color:#c8e9d5;border-radius:5px;font:600 12px system-ui;pointer-events:auto;cursor:pointer}
 #recorderHud[hidden]{display:none}
+#treasureNotice.reward-modal{pointer-events:auto;z-index:7;background:radial-gradient(ellipse at center,#10160fa8,#070d0ba8)}
+.slot-reel{width:148px;min-height:122px;border:2px solid #a88a50;border-radius:8px;background:linear-gradient(#101710,#303a25 50%,#101710);display:grid;place-items:center;gap:3px;padding:8px;box-shadow:inset 0 0 22px #0009}
+.slot-reel svg{width:70px;height:70px;filter:drop-shadow(0 0 10px #d7be6655)}
+.slot-reel strong{font:600 19px Georgia;color:#f3e9c8}
+.slot-prizes{font:12px/1.4 system-ui;color:#c9c4ab}
+.slot-stop{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;border:1px solid #efcc83;border-radius:6px;background:#b18e4f;color:#161810;font:800 14px system-ui;letter-spacing:.1em;padding:12px 34px;cursor:pointer}
+#attack .bowIcon{display:none}#attack.bow-equipped:not(.openable):not(.doorway) .swordIcon{display:none}#attack.bow-equipped:not(.openable):not(.doorway) .bowIcon{display:block}
+#weaponSwap{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(118px,calc(env(safe-area-inset-top) + 98px));padding:6px 9px;border:1px solid #b29b72;background:#1b2820ed;color:#e7d9b3;border-radius:5px;font:600 11px system-ui;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#weaponSwap[hidden]{display:none}
+@media(max-height:480px){.slot-reel{min-height:90px}.slot-reel svg{width:48px;height:48px}.reward-window{min-height:0;padding:14px 18px;gap:6px}}
 #treasureNotice.recorder-modal{pointer-events:auto;background:radial-gradient(ellipse at center,#10160fcf,#070d0bd9);z-index:7}
 .recorder-stack{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:13px}
 .recorder-buttons{display:flex;justify-content:center;gap:10px;width:min(78vw,320px)}
@@ -83,9 +93,9 @@
 @media(max-height:480px){#treasureNotice.recorder-modal .reward-window{min-height:168px;padding:12px 16px;gap:3px}#treasureNotice.recorder-modal .reward-item{min-height:72px}#treasureNotice.recorder-modal .reward-item svg{width:67px;height:67px}.recorder-stack{gap:7px}.recorder-buttons button{padding:8px 12px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.11">v0.7.11</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; K · DRAIN &nbsp; / &nbsp; X / B / Y</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.12">v0.7.12</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><button id="weaponSwap" type="button" hidden>USE SWORD</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; K · DRAIN &nbsp; / &nbsp; X / B / Y</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
-<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><button id="bloodDrain" type="button" aria-label="Hold to drain nearby blood and restore health"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C16 10 7 19 7 25a13 13 0 0 0 26 0C33 19 24 10 20 3Z" fill="#bf394f" stroke="#f8b7b8" stroke-width="1.7"/><path d="M20 17v14M13 24h14" stroke="#ffe2d8" stroke-width="3" stroke-linecap="round"/></svg><span>DRAIN</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
+<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="bowIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 5Q38 20 10 35" stroke="#c9a16b" stroke-width="3.5" stroke-linecap="round"/><path d="M10 5 10 35M5 20H33M28 16l5 4-5 4" stroke="#f1e6c9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><button id="bloodDrain" type="button" aria-label="Hold to drain nearby blood and restore health"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C16 10 7 19 7 25a13 13 0 0 0 26 0C33 19 24 10 20 3Z" fill="#bf394f" stroke="#f8b7b8" stroke-width="1.7"/><path d="M20 17v14M13 24h14" stroke="#ffe2d8" stroke-width="3" stroke-linecap="round"/></svg><span>DRAIN</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
 <script>
 (() => {
@@ -540,7 +550,7 @@ const maxHearts=5,maxHealth=maxHearts*4;let health=maxHealth,invulnerable=0,defe
 const healthHud=document.getElementById('healthHud');
 const heartPath='M12 20 3 11C-3 4 5 -2 12 5 19 -2 27 4 21 11Z';
 function renderHealth(){healthHud.innerHTML=Array.from({length:maxHearts},(_,i)=>{const hp=Math.max(0,Math.min(4,health-i*4));return '<svg viewBox="0 0 24 22" aria-hidden="true"><defs><clipPath id="heartClip'+i+'"><path d="'+heartPath+'"/></clipPath></defs><path d="'+heartPath+'" fill="#342827"/><g clip-path="url(#heartClip'+i+')"><rect width="'+(hp*6)+'" height="22" fill="#c92f3d"/></g><path d="'+heartPath+'" fill="none" stroke="#201719" stroke-width="2" stroke-linejoin="round"/></svg>'}).join('');healthHud.setAttribute('aria-label','Health: '+health+' of '+maxHealth+' hit points')}
-function damagePlayer(e){if(invulnerable>0||defeated)return;const dx=player.position.x-e.x,dz=player.position.z-e.z,len=Math.hypot(dx,dz)||1;knockX=dx/len;knockZ=dz/len;knockTime=.20;resetSlide();health=Math.max(0,health-1);invulnerable=1;renderHealth();if(!health){defeated=true;document.getElementById('deathScreen').style.display='grid';}}
+function damagePlayer(e){if(treasurePaused()||invulnerable>0||defeated)return;const dx=player.position.x-e.x,dz=player.position.z-e.z,len=Math.hypot(dx,dz)||1;knockX=dx/len;knockZ=dz/len;knockTime=.20;resetSlide();health=Math.max(0,health-1);invulnerable=1;renderHealth();if(!health){defeated=true;document.getElementById('deathScreen').style.display='grid';}}
 renderHealth();
 const enemies=[],gruntFrames=new Map(),splitBodies=[];
 const bloodDrops=[],bloodStains=[],drainParticles=[];
@@ -574,7 +584,7 @@ function leaveBloodStain(p,x,y,z){
 }
 // A drain consumes real blood meshes, never creating health from empty ground.
 function queueBloodDrain(feedback=true){
- if(recorderPopup||defeated||drainPending||drainCooldown>0)return false;
+ if(treasurePaused()||defeated||drainPending||drainCooldown>0)return false;
  if(health>=maxHealth){if(feedback)showAreaMessage('Health is full',1.3);return false}
  const pos=player.position,baseY=heightAt(pos.x,pos.z),candidates=[];
  for(const list of [bloodStains,bloodDrops])for(const p of list){
@@ -693,7 +703,9 @@ for(const dir of ['up','down','left','right']){gruntMaterial(dir,0,true);for(let
 // One hand-placed treasure chest at the far edge of every clearing.
 const treasureChests=[],chestWood=mat('Chest oak','#654221'),chestDark=mat('Chest interior','#291e15'),chestGold=mat('Chest gold trim','#c6a05a','#38270e');
 const treasureNotice=document.getElementById('treasureNotice'),keyHud=document.getElementById('keyHud'),actionLabel=attackBtn.querySelector('span');
-let hasVillageKey=false,hasRecorder=false,recorderPopup=false,recorderSpeech=null,treasureTimer=0,actionChest=null;
+let hasVillageKey=false,hasRecorder=false,recorderPopup=false,recorderSpeech=null,treasureTimer=0,actionChest=null,slotState=null,hasBow=false,equippedWeapon='sword',bowShotTimer=0;
+const weaponSwap=document.getElementById('weaponSwap');
+function treasurePaused(){return recorderPopup||slotState!==null||treasureTimer>0}
 const recorderHud=document.getElementById('recorderHud');
 const recordingLine='You arrived at the wrong time but oh well, it has to start somewhere.';
 const chestOffsets=[[-3.05,.25],[3.0,.3],[0,2.30],[2.65,-.35],[-2.12,.35]];
@@ -711,7 +723,7 @@ function chestSite(c,offset){
 }
 function makeTreasureChest(c,i){
  const site=chestSite(c,chestOffsets[i]);if(!site)return;
- createTreasureChest(site,i,c.name,i===2?'villageKey':'gems',i===2?0:5);
+ createTreasureChest(site,i,c.name,i===2?'villageKey':'slot',0);
 }
 function createTreasureChest(site,i,name,reward,amount=0){
  const {x,y,z}=site,base=new B.TransformNode('Chest base '+i,s),lid=new B.TransformNode('Chest hinge '+i,s);
@@ -758,8 +770,8 @@ const rewardRecorderIcon='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><l
 function closeRecorder(){
  recorderPopup=false;treasureTimer=0;
  if(recorderSpeech&&window.speechSynthesis)window.speechSynthesis.cancel();
- recorderSpeech=null;treasureNotice.hidden=true;treasureNotice.innerHTML='';treasureNotice.classList.remove('recorder-modal','special','leaving');
- reset();
+ recorderSpeech=null;treasureNotice.hidden=true;treasureNotice.innerHTML='';treasureNotice.classList.remove('recorder-modal','reward-modal','special','leaving');
+ resumeAfterReward();
 }
 function playRecording(){
  const p=document.getElementById('recorderPlay'),status=document.getElementById('recorderStatus');
@@ -781,8 +793,8 @@ function playRecording(){
  }catch{status.textContent=recordingLine}
 }
 function showRecorder(first=false){
- if(!hasRecorder)return;
- reset();attackPending=false;recorderPopup=true;treasureTimer=0;treasureNotice.hidden=true;
+ if(!hasRecorder||(!first&&treasurePaused()))return;
+ pauseForReward();recorderPopup=true;treasureTimer=0;treasureNotice.hidden=true;
  treasureNotice.classList.remove('leaving','special');treasureNotice.classList.add('recorder-modal');
  treasureNotice.innerHTML=(first?rewardFireworks(false):'')+'<div class="recorder-stack"><div class="reward-window"><div class="reward-title">'+(first?'Treasure acquired':'Voice recording')+'</div><div class="reward-item">'+rewardRecorderIcon+'</div><div class="reward-name">Voice Recorder</div><div class="reward-detail">A recording left behind in the Keeper’s House.</div></div><div class="recorder-buttons"><button id="recorderPlay" type="button">▶ Play</button><button id="recorderClose" type="button">Close</button></div><div id="recorderStatus" class="recorder-status" aria-live="polite"></div></div>';
  treasureNotice.hidden=false;
@@ -791,31 +803,81 @@ function showRecorder(first=false){
 }
 recorderHud.addEventListener('click',()=>showRecorder(false));
 if(window.speechSynthesis){try{window.speechSynthesis.getVoices()}catch{}}
+const rewardBowIcon='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M23 9Q92 50 23 91" stroke="#89633a" stroke-width="9" stroke-linecap="round"/><path d="M23 9Q92 50 23 91" stroke="#d3b17b" stroke-width="4" stroke-linecap="round"/><path d="M23 9v82M9 50h73m-11-8 11 8-11 8" stroke="#f0e9cb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const rewardHeartIcon='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90 12 53C-13 25 24 0 50 27 76 0 113 25 88 53Z" fill="#c63748" stroke="#ecb6ac" stroke-width="3"/><path d="M18 34q5-14 20-7" stroke="#ffd7c8" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+const slotPrizes=[{reward:'gems',amount:5,name:'5 Gems',icon:rewardGemIcon},{reward:'bow',amount:1,name:'Bow',icon:rewardBowIcon},{reward:'heart',amount:1,name:'1 Heart',icon:rewardHeartIcon}];
+function pauseForReward(){reset();attacking=false;attackPending=false;slashFade=0;bowShotTimer=0;attackBtn.classList.remove('active');slashRoot.setEnabled(false)}
+function resumeAfterReward(){reset();invulnerable=Math.max(invulnerable,.65);actionChest=undefined;doorContext=undefined}
+function equipWeapon(weapon){
+ if(weapon==='bow'&&!hasBow)return false;
+ equippedWeapon=weapon;attacking=false;attackPending=false;slashFade=0;bowShotTimer=0;
+ swordRoot.setEnabled(weapon==='sword');bowRoot.setEnabled(weapon==='bow');slashRoot.setEnabled(false);
+ weaponSwap.hidden=!hasBow;weaponSwap.textContent=weapon==='bow'?'USE SWORD':'USE BOW';
+ attackBtn.classList.toggle('bow-equipped',weapon==='bow');actionChest=undefined;doorContext=undefined;
+ return true;
+}
+function swapWeapon(){if(!hasBow||treasurePaused()||defeated)return;equipWeapon(equippedWeapon==='bow'?'sword':'bow')}
+weaponSwap.addEventListener('click',swapWeapon);
+function renderSlot(){
+ if(!slotState)return;
+ const p=slotPrizes[slotState.index],reel=document.getElementById('slotReel');
+ if(reel)reel.innerHTML=p.icon+'<strong>'+p.name+'</strong>';
+}
+function startSlot(c){
+ slotState={chest:c,index:Math.floor(Math.random()*slotPrizes.length),elapsed:0};
+ treasureTimer=0;treasureNotice.classList.remove('leaving','special','recorder-modal');treasureNotice.classList.add('reward-modal');
+ treasureNotice.innerHTML='<div class="reward-window"><div class="reward-title">Treasure Reel</div><div id="slotReel" class="slot-reel"></div><div class="slot-prizes">5 gems · Bow · 1 heart</div><button id="slotStop" type="button" class="slot-stop">STOP</button></div>';
+ treasureNotice.hidden=false;renderSlot();
+ document.getElementById('slotStop').addEventListener('click',stopSlot,{once:true});
+}
+function stopSlot(){
+ if(!slotState)return false;
+ const {chest,index}=slotState,p=slotPrizes[index];slotState=null;
+ chest.reward=p.reward;chest.amount=p.amount;
+ if(p.reward==='gems'){gemCount+=5;gemCountLabel.textContent=String(gemCount)}
+ else if(p.reward==='bow'){hasBow=true;equipWeapon('bow')}
+ else if(p.reward==='heart'){health=Math.min(maxHealth,health+4);renderHealth()}
+ showTreasureReward(chest);return true;
+}
 function showTreasureReward(c){
  const special=c.reward==='villageKey';
- treasureNotice.hidden=true;treasureNotice.classList.remove('leaving','special');
+ const prize=slotPrizes.find(p=>p.reward===c.reward);
+ const icon=special?rewardKeyIcon:prize.icon;
+ const name=special?'Village House Key':c.reward==='gems'?'Gems':prize.name;
+ const detail=special?'Opens a house in the village.':c.reward==='bow'?'Equipped. Press SHOOT to fire.':c.reward==='heart'?'Restores up to one heart.':'';
+ treasureNotice.hidden=true;treasureNotice.classList.remove('leaving','special','recorder-modal');treasureNotice.classList.add('reward-modal');
  if(special)treasureNotice.classList.add('special');
- treasureNotice.innerHTML=rewardFireworks(special)+'<div class="reward-window"><div class="reward-title">'+(special?'Key item acquired':'Treasure acquired')+'</div><div class="reward-item">'+(special?rewardKeyIcon:rewardGemIcon+'<span class="reward-amount">×'+c.amount+'</span>')+'</div><div class="reward-name">'+(special?'Village House Key':'Gems')+'</div>'+(special?'<div class="reward-detail">Opens a house in the village.</div>':'')+'</div>';
+ treasureNotice.innerHTML=rewardFireworks(special)+'<div class="reward-window"><div class="reward-title">'+(special?'Key item acquired':'Treasure acquired')+'</div><div class="reward-item">'+icon+(c.reward==='gems'?'<span class="reward-amount">×5</span>':'')+'</div><div class="reward-name">'+name+'</div>'+(detail?'<div class="reward-detail">'+detail+'</div>':'')+'</div>';
  treasureNotice.hidden=false;treasureTimer=special?4.1:2.6;
 }
 function openTreasure(c){
- if(!c||c.opened)return false;c.opened=true;
+ if(!c||c.opened||treasurePaused())return false;
+ c.opened=true;pauseForReward();
  if(c.reward==='recorder'){hasRecorder=true;recorderHud.hidden=false;showRecorder(true);return true}
- if(c.reward==='villageKey'){hasVillageKey=true;keyHud.hidden=false}
- else{gemCount+=c.amount;gemCountLabel.textContent=String(gemCount)}
- showTreasureReward(c);
- return true;
+ if(c.reward==='villageKey'){hasVillageKey=true;keyHud.hidden=false;showTreasureReward(c);return true}
+ startSlot(c);return true;
 }
 function updateTreasure(dt){
  for(const c of treasureChests)if(c.opened)c.lid.rotation.x=Math.min(1.72,c.lid.rotation.x+dt*5);
+ if(slotState){
+  slotState.elapsed+=dt;
+  while(slotState.elapsed>=.105){slotState.elapsed-=.105;slotState.index=(slotState.index+1)%slotPrizes.length;renderSlot()}
+  return;
+ }
+ if(treasureTimer>0){
+  treasureTimer=Math.max(0,treasureTimer-dt);
+  if(treasureTimer<=.28)treasureNotice.classList.add('leaving');
+  if(treasureTimer===0){treasureNotice.hidden=true;treasureNotice.innerHTML='';treasureNotice.classList.remove('leaving','special','reward-modal');resumeAfterReward()}
+  else return;
+ }
+ if(recorderPopup)return;
  const near=nearbyTreasure(),door=nearbyDoor();
  if(near!==actionChest||door!==doorContext){
   actionChest=near;doorContext=door;
   attackBtn.classList.toggle('openable',!!near&&!door);attackBtn.classList.toggle('doorway',!!door);
-  const label=door?(hasVillageKey?'USE KEY':'LOCKED'):near?'OPEN':'SWING';
-  actionLabel.textContent=label;attackBtn.setAttribute('aria-label',door?(hasVillageKey?'Use Village House Key':'Locked house'):near?'Open treasure chest':'Swing sword')
+  const label=door?(hasVillageKey?'USE KEY':'LOCKED'):near?'OPEN':equippedWeapon==='bow'?'SHOOT':'SWING';
+  actionLabel.textContent=label;attackBtn.setAttribute('aria-label',door?(hasVillageKey?'Use Village House Key':'Locked house'):near?'Open treasure chest':equippedWeapon==='bow'?'Shoot bow':'Swing sword')
  }
- if(treasureTimer>0){treasureTimer=Math.max(0,treasureTimer-dt);if(treasureTimer<=.28)treasureNotice.classList.add('leaving');if(treasureTimer===0){treasureNotice.hidden=true;treasureNotice.innerHTML='';treasureNotice.classList.remove('leaving','special')}}
 }
 const gruntSpawns=[[-1.85,.1],[1.9,-1.1],[.85,1.65]];
 function spawnGrunt(c,offset,id){let x=c.x+offset[0],z=c.z+offset[1];if(!open(x,z)){let found=false;for(const [dx,dz] of [[.4,.3],[-.4,.3],[.6,-.3],[-.6,-.4],[0,.7]])if(open(x+dx,z+dz)){x+=dx;z+=dz;found=true;break}if(!found)return}
@@ -828,12 +890,33 @@ clearings.forEach((c,i)=>{
  // Always assign exactly one bow user to the actual spawned group.
  if(group.length){const archer=group[group.length-1];archer.archer=true;archer.sprite.material=gruntMaterial('down',0,false,0,true)}
 });
-const arrows=[],arrowMaterial=mat('Archer arrows','#bca172','#37290e');
+const arrows=[],playerArrows=[],arrowMaterial=mat('Archer arrows','#bca172','#37290e'),playerArrowMaterial=mat('Traveler arrows','#e6d1a2','#72552b');
 function fireArrow(e,dx,dz){
  const len=Math.hypot(dx,dz);if(len<1e-6)return false;
  const ux=dx/len,uz=dz/len,mesh=B.MeshBuilder.CreateBox('Enemy arrow',{width:.052,height:.052,depth:.44},s);
  mesh.material=arrowMaterial;mesh.isPickable=false;mesh.rotation.y=Math.atan2(ux,uz);mesh.position.set(e.x+ux*.32,e.y+.65,e.z+uz*.32);
  arrows.push({mesh,vx:ux*7.4,vz:uz*7.4,y:e.y,age:0,sourceX:e.x,sourceZ:e.z});return true;
+}
+function firePlayerArrow(){
+ const p=player.position,ux=Math.sin(walkAngle),uz=Math.cos(walkAngle),x=p.x+ux*.31,z=p.z+uz*.31,y=heightAt(p.x,p.z);
+ if(!open(x,z))return false;
+ const mesh=B.MeshBuilder.CreateBox('Traveler arrow',{width:.055,height:.055,depth:.49},s);
+ mesh.material=playerArrowMaterial;mesh.isPickable=false;mesh.rotation.y=walkAngle;mesh.position.set(x,y+.72,z);
+ playerArrows.push({mesh,vx:ux*10,vz:uz*10,y,age:0,area:currentArea});return true;
+}
+function updatePlayerArrows(dt){
+ for(let i=playerArrows.length-1;i>=0;i--){
+  const a=playerArrows[i];a.age+=dt;let done=a.age>.82||a.area!==currentArea;
+  const steps=Math.max(1,Math.ceil(Math.hypot(a.vx,a.vz)*dt/.065));
+  for(let j=0;j<steps&&!done;j++){
+   const x=a.mesh.position.x+a.vx*dt/steps,z=a.mesh.position.z+a.vz*dt/steps;
+   if(!open(x,z)||Math.abs(heightAt(x,z)-a.y)>.34){done=true;break}
+   a.mesh.position.x=x;a.mesh.position.z=z;
+   const enemy=enemies.find(e=>!e.dead&&Math.abs(e.y-a.y)<.40&&Math.hypot(e.x-x,e.z-z)<.40);
+   if(enemy){damageGrunt(enemy,a.vx,a.vz);done=true}
+  }
+  if(done){a.mesh.dispose();playerArrows.splice(i,1)}
+ }
 }
 function updateArrows(dt){
  for(let i=arrows.length-1;i>=0;i--){
@@ -881,10 +964,17 @@ function updateGrunts(dt,time){invulnerable=Math.max(0,invulnerable-dt);for(cons
  const attackPose=e.hurt>0?0:e.strike>0?3:e.windup>0?(e.windup<.17?1:2):0;const material=gruntMaterial(e.dir,e.hurt>0||attackPose?0:Math.floor(e.walk)%8,e.hurt>0,attackPose,e.archer);if(e.sprite.material!==material)e.sprite.material=material;
  e.sprite.scaling.y=1-Math.min(.12,(e.windup||0)*.4)+(e.strike>0?.08*Math.sin(e.strike/.24*Math.PI):0);e.sprite.position.set(e.x,e.y+.745+Math.abs(Math.sin(e.walk*Math.PI/4))*.035*e.walkBlend,e.z);e.contactShadow.position.set(e.x,e.y+.052,e.z);
 }}
+function damageGrunt(e,dx,dz){
+ if(e.dead)return false;
+ const d=Math.hypot(dx,dz);
+ e.hp--;e.hurt=.20;e.windup=0;e.strike=0;e.attackCooldown=Math.max(e.attackCooldown||0,.35);bloodSplatter(e,dx,dz,e.hp<=0);
+ if(e.hp<=0){e.dead=true;e.aggro=false;e.moving=false;splitGrunt(e,dx,dz);e.sprite.setEnabled(false);e.contactShadow.setEnabled(false);dropGem(e,2)}
+ else if(d>.001){for(let j=0;j<4;j++)if(!moveGrunt(e,dx/d*.095,dz/d*.095))break}
+ return true;
+}
 function hitGrunts(x,z,y,from,to){for(const e of enemies){if(e.dead||e.lastHitSwing===swingCount||Math.abs(e.y-y)>.35)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);
  if(d>gameplay.reach+.25||!sweepContains(dx,dz,d,from,to)||!clearSwingPath(x,z,e.x,e.z,y))continue;
- e.lastHitSwing=swingCount;e.hp--;e.hurt=.20;e.windup=0;e.strike=0;e.attackCooldown=Math.max(e.attackCooldown||0,.35);bloodSplatter(e,dx,dz,e.hp<=0);if(e.hp<=0){e.dead=true;e.aggro=false;e.moving=false;splitGrunt(e,dx,dz);e.sprite.setEnabled(false);e.contactShadow.setEnabled(false);dropGem(e,2)}
- else if(d>.001){for(let j=0;j<4;j++)if(!moveGrunt(e,dx/d*.095,dz/d*.095))break}
+ e.lastHitSwing=swingCount;damageGrunt(e,dx,dz);
  }}
 // An actual blade attached to a pivot at the right hand. The 3D sweep points where the player faces.
 const steelBlade=mat('Sword blade','#b5c8cb','#17232a'),bladeEdge=mat('Sharpened sword edge','#edf1db','#354955'),hilt=mat('Sword grip','#554335'),gold=mat('Bronze sword guard','#b99761');
@@ -895,6 +985,14 @@ weaponPart('Sword hilt',0,0,.02,.09,.09,.26,hilt);weaponPart('Sword pommel',0,0,
 weaponPart('Crossguard',0,0,.16,.28,.08,.075,gold);weaponPart('Sword steel',0,0,.62,.125,.055,.85,steelBlade);
 weaponPart('Polished edge',-.061,.017,.61,.025,.035,.82,bladeEdge);weaponPart('Polished edge',.061,.017,.61,.025,.035,.82,bladeEdge);
 const tip=B.MeshBuilder.CreateCylinder('Sword point',{height:.22,diameterTop:0,diameterBottom:.13,tessellation:4},s);tip.parent=swordRoot;tip.position.z=1.12;tip.rotation.x=Math.PI/2;tip.material=bladeEdge;tip.isPickable=false;
+// A compact wooden bow, held upright in the player's weapon hand.
+const bowRoot=new B.TransformNode('Traveler bow',s);
+const bowWood=mat('Bow polished wood','#ad8350','#271a0d');
+const bowCurve=[];
+for(let i=0;i<=12;i++){const t=i/12;bowCurve.push(V(0,(t-.5)*1.0,.24*Math.sin(Math.PI*t)))}
+const bowBody=B.MeshBuilder.CreateTube('Bow limbs',{path:bowCurve,radius:.047,tessellation:6},s);bowBody.parent=bowRoot;bowBody.material=bowWood;bowBody.isPickable=false;
+const bowString=B.MeshBuilder.CreateLines('Bow string',{points:[V(0,-.5,0),V(0,.5,0)],updatable:false},s);bowString.parent=bowRoot;bowString.color=B.Color3.FromHexString('#f1e3c1');bowString.isPickable=false;
+bowRoot.setEnabled(false);
 // Fast diagonal crescent: the high right-hand starting point sweeps down and left.
 const slashRoot=new B.TransformNode('Sword sweep',s);
 function slashMaterial(name,hex,emissive){const m=mat(name,hex,emissive);m.disableLighting=true;m.backFaceCulling=false;m.disableDepthWrite=true;m.alphaMode=B.Engine.ALPHA_ADD;m.alpha=0;return m}
@@ -923,10 +1021,11 @@ let slashAudio=null,slashNoise=null;
 function unlockSlashAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!slashAudio){slashAudio=new AC();slashNoise=slashAudio.createBuffer(1,Math.ceil(slashAudio.sampleRate*.24),slashAudio.sampleRate);const data=slashNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;}if(slashAudio.state==='suspended')slashAudio.resume().catch(()=>{});}catch{}}
 window.addEventListener('pointerdown',unlockSlashAudio,{passive:true});window.addEventListener('keydown',unlockSlashAudio);
 function playSlash(){try{if(!slashAudio||slashAudio.state!=='running')return;const t=slashAudio.currentTime,n=slashAudio.createBufferSource(),f=slashAudio.createBiquadFilter(),g=slashAudio.createGain();n.buffer=slashNoise;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(3400,t+.045);f.frequency.exponentialRampToValueAtTime(550,t+.20);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.32,t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(f);f.connect(g);g.connect(slashAudio.destination);n.start(t);n.stop(t+.23);}catch{}}
-function queueAttack(){if(recorderPopup)return;unlockSlashAudio();if(!attacking&&tryAreaInteraction())return;if(!attacking&&openTreasure(nearbyTreasure()))return;if(!attacking&&cooldown<=0)attackPending=true}
-function beginAttack(){if(attacking||cooldown>0)return;attacking=true;swingElapsed=0;slashFade=0;attackAngle=walkAngle;attackFacing=facing;cooldown=gameplay.swingCooldown;swingCount++;attackBtn.classList.add('active')}
+function queueAttack(){if(treasurePaused()||defeated)return;unlockSlashAudio();if(!attacking&&tryAreaInteraction())return;if(!attacking&&openTreasure(nearbyTreasure()))return;if(!attacking&&cooldown<=0)attackPending=true}
+function beginAttack(){if(attacking||cooldown>0)return;if(equippedWeapon==='bow'){if(firePlayerArrow()){cooldown=.53;bowShotTimer=.19;swingCount++;attackBtn.classList.add('active')}return}attacking=true;swingElapsed=0;slashFade=0;attackAngle=walkAngle;attackFacing=facing;cooldown=gameplay.swingCooldown;swingCount++;attackBtn.classList.add('active')}
 function updateGameplay(dt,time){
  gameClock+=dt;cooldown=Math.max(0,cooldown-dt);
+ if(bowShotTimer>0){bowShotTimer=Math.max(0,bowShotTimer-dt);if(!bowShotTimer)attackBtn.classList.remove('active')}
  if(attackPending){attackPending=false;beginAttack()}
  if(attacking){
   const previous=swingElapsed;swingElapsed=Math.min(gameplay.windup+gameplay.swingDuration,swingElapsed+dt);
@@ -938,6 +1037,7 @@ function updateGameplay(dt,time){
  swordRoot.position.set(player.position.x+Math.cos(a)*.23,player.position.y+(winding?.73+.53*ease:attacking?1.26-.79*progress:.73),player.position.z-Math.sin(a)*.23);
  swordRoot.rotation.set(winding?.59-1.29*ease:attacking?-.70+1.42*progress:.59,bladeYaw,attacking?.05:-.13);
  swordRoot.scaling.z=attacking?.99:.81;
+ if(equippedWeapon==='bow'){bowRoot.position.set(player.position.x+Math.cos(walkAngle)*.28,player.position.y+.84,player.position.z-Math.sin(walkAngle)*.28);bowRoot.rotation.y=walkAngle;bowRoot.rotation.x=bowShotTimer>0?-.12:0}
  const show=(attacking&&!winding)||slashFade>0;
  slashRoot.setEnabled(show&&progress>.012);slashRoot.position.set(player.position.x,player.position.y+.76,player.position.z);slashRoot.rotation.y=attackAngle+swingOffset(progress);
  if(show){shapeSwoosh(progress);const fade=attacking?Math.min(1,progress*6):slashFade/gameplay.afterglow;
@@ -980,7 +1080,7 @@ bloodBtn.addEventListener('click',e=>preventGameDefault(e));
 const dashBtn=document.getElementById('dash');
 const dashConfig={duration:.22,speed:12.5,cooldown:.65};
 let dashPending=false,dashTime=0,dashCooldown=0,dashX=0,dashZ=1,padDashHeld=false;
-function queueDash(){if(!recorderPopup&&!defeated&&knockTime<=0&&dashCooldown<=0&&dashTime<=0)dashPending=true}
+function queueDash(){if(!treasurePaused()&&!defeated&&knockTime<=0&&dashCooldown<=0&&dashTime<=0)dashPending=true}
 function cancelDash(){dashPending=false;dashTime=0;dashBtn.classList.remove('active')}
 function startDash(x,z){
  const len=Math.hypot(x,z);if(len<1e-6)return false;
@@ -1005,7 +1105,7 @@ dashBtn.addEventListener('click',e=>{if(e.detail===0)queueDash()});
 function pollAttackPad(){let held=false,dashHeld=false,drainHeld=false;try{for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(p&&p.buttons){if(p.buttons[2]?.pressed)held=true;if(p.buttons[1]?.pressed)dashHeld=true;if(p.buttons[3]?.pressed)drainHeld=true}}}catch{}if(held&&!padAttackHeld)queueAttack();if(dashHeld&&!padDashHeld)queueDash();if(drainHeld&&!padDrainHeld)queueBloodDrain();padAttackHeld=held;padDashHeld=dashHeld;padDrainHeld=drainHeld}
 canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
 const keys=new Set();const keyNames=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}else if(k==='shift'){e.preventDefault();if(!e.repeat)queueDash()}else if(k==='k'){e.preventDefault();if(!e.repeat){drainKeyHeld=true;queueBloodDrain()}}});
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(treasurePaused())return;if(k==='q'){if(!e.repeat)swapWeapon();return}if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}else if(k==='shift'){e.preventDefault();if(!e.repeat)queueDash()}else if(k==='k'){e.preventDefault();if(!e.repeat){drainKeyHeld=true;queueBloodDrain()}}});
 window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='k')drainKeyHeld=false});
 let pointer=null,touchOwner=null,joyX=0,joyY=0;
 const joystick=document.getElementById('touch'),thumb=document.getElementById('thumb');
@@ -1284,10 +1384,10 @@ function updateWorld(dt){
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.7.11',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get arrows(){return arrows.length},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length,draining:drainParticles.length}},get drainCooldown(){return drainCooldown},get drainHeld(){return drainHeld()},get occluders(){return {total:fadeTrees.length,faded:fadeTrees.filter(g=>g.alpha<.99).length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving,archer:e.archer}))},get clearings(){return clearings.map(c=>({...c}))}};
-engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0);if(recorderPopup){updateTreasure(dt);s.render();return}const time=performance.now()/1000,[x,y]=input();
+window.noGods={version:'0.7.12',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get arrows(){return arrows.length},get playerArrows(){return playerArrows.length},get weapon(){return equippedWeapon},get hasBow(){return hasBow},get rewardPaused(){return treasurePaused()},get slotPrize(){return slotState?slotPrizes[slotState.index].reward:null},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length,draining:drainParticles.length}},get drainCooldown(){return drainCooldown},get drainHeld(){return drainHeld()},get occluders(){return {total:fadeTrees.length,faded:fadeTrees.filter(g=>g.alpha<.99).length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving,archer:e.archer}))},get clearings(){return clearings.map(c=>({...c}))}};
+engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0);if(treasurePaused()){updateTreasure(dt);s.render();return}const time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
-dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
+dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();if(treasurePaused()){updateTreasure(dt);s.render();return}
 if(knockTime>0)cancelDash();
 if(dashPending){if(knockTime<=0&&dashCooldown<=0&&dashTime<=0){const dx=x||y?rX*x+fX*y:Math.sin(walkAngle),dz=x||y?rZ*x+fZ*y:Math.cos(walkAngle);startDash(dx,dz)}dashPending=false}
 let walking=false,travel=0;
@@ -1310,7 +1410,7 @@ const floor=heightAt(player.position.x,player.position.z);
 // Keep boots on the terrain; smooth only camera height through the stairs.
 player.position.y=floor;
 walkDistance=walking?(walkDistance+travel)%strideLength:0;
-updateGameplay(dt,time);updateGrunts(dt,time);updateArrows(dt);updateSplitBodies(dt);updateBlood(dt);updateBloodDrain(dt);updateTreasure(dt);
+updateGameplay(dt,time);updateGrunts(dt,time);updateArrows(dt);updatePlayerArrows(dt);updateSplitBodies(dt);updateBlood(dt);updateBloodDrain(dt);updateTreasure(dt);
 dashBtn.classList.toggle('active',dashTime>0);
 dashBtn.classList.toggle('cooling',dashCooldown>0);
 const pose=dashFrame&&walking?2:walking?Math.min(gait.length-1,Math.floor(walkDistance/strideLength*gait.length)):-1;
