@@ -62,9 +62,21 @@
 #areaMessage[hidden]{display:none}
 #attack .doorIcon,#attack.doorway .swordIcon,#attack.doorway .chestIcon{display:none}
 #attack.doorway .doorIcon{display:block}
+#recorderHud{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(86px,calc(env(safe-area-inset-top) + 66px));padding:5px 9px;border:1px solid #8ca395;background:#16251deb;color:#c8e9d5;border-radius:5px;font:600 12px system-ui;pointer-events:auto;cursor:pointer}
+#recorderHud[hidden]{display:none}
+#treasureNotice.recorder-modal{pointer-events:auto;background:radial-gradient(ellipse at center,#10160fcf,#070d0bd9);z-index:7}
+.recorder-stack{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:13px}
+.recorder-buttons{display:flex;justify-content:center;gap:10px;width:min(78vw,320px)}
+.recorder-buttons button{padding:12px 16px;border:1px solid #bfa76b;border-radius:6px;background:#293b2c;color:#f0dfb0;cursor:pointer;font:600 14px system-ui;touch-action:manipulation}
+.recorder-buttons button:first-child{flex:1;background:#4b5d3b;color:#f7efd2}
+.recorder-buttons button:active{background:#796640}
+.recorder-status{font:12px/1.4 system-ui;color:#c4d7c5;max-width:78vw;min-height:17px}
+#treasureNotice.recorder-modal .reward-window{min-height:240px}
+#treasureNotice.recorder-modal .reward-item svg{filter:drop-shadow(0 0 17px #8fe1bc80)}
+@media(max-height:480px){#treasureNotice.recorder-modal .reward-window{min-height:168px;padding:12px 16px;gap:3px}#treasureNotice.recorder-modal .reward-item{min-height:72px}#treasureNotice.recorder-modal .reward-item svg{width:67px;height:67px}.recorder-stack{gap:7px}.recorder-buttons button{padding:8px 12px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.0">v0.7.0</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.1">v0.7.1</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -569,7 +581,9 @@ for(const dir of ['up','down','left','right']){gruntMaterial(dir,0,true);for(let
 // One hand-placed treasure chest at the far edge of every clearing.
 const treasureChests=[],chestWood=mat('Chest oak','#654221'),chestDark=mat('Chest interior','#291e15'),chestGold=mat('Chest gold trim','#c6a05a','#38270e');
 const treasureNotice=document.getElementById('treasureNotice'),keyHud=document.getElementById('keyHud'),actionLabel=attackBtn.querySelector('span');
-let hasVillageKey=false,treasureTimer=0,actionChest=null;
+let hasVillageKey=false,hasRecorder=false,recorderPopup=false,recorderSpeech=null,treasureTimer=0,actionChest=null;
+const recorderHud=document.getElementById('recorderHud');
+const recordingLine='You arrived at the wrong time but oh well, it has to start somewhere.';
 const chestOffsets=[[-3.05,.25],[3.0,.3],[0,2.30],[2.65,-.35],[-2.12,.35]];
 function chestSite(c,offset){
  const [ox,oz]=offset;
@@ -585,6 +599,9 @@ function chestSite(c,offset){
 }
 function makeTreasureChest(c,i){
  const site=chestSite(c,chestOffsets[i]);if(!site)return;
+ createTreasureChest(site,i,c.name,i===2?'villageKey':'gems',i===2?0:5);
+}
+function createTreasureChest(site,i,name,reward,amount=0){
  const {x,y,z}=site,base=new B.TransformNode('Chest base '+i,s),lid=new B.TransformNode('Chest hinge '+i,s);
  base.position.set(x,y,z);lid.parent=base;lid.position.set(0,.46,.32);
  const part=(name,parent,px,py,pz,w,h,d,m)=>{const mesh=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);mesh.parent=parent;mesh.position.set(px,py,pz);mesh.material=m;mesh.receiveShadows=true;mesh.isPickable=false;return mesh};
@@ -602,7 +619,7 @@ function makeTreasureChest(c,i){
  rect(x,z,.49,.34);
  // Clear grass directly beneath the chest, without moving any landmarks.
  for(let j=grassPatches.length-1;j>=0;j--)if(Math.hypot(grassPatches[j].x-x,grassPatches[j].z-z)<.66){grassPatches[j].mesh.dispose();grassPatches.splice(j,1)}
- treasureChests.push({id:i,name:c.name,x,y,z,lid,opened:false,reward:i===2?'villageKey':'gems',amount:i===2?0:5});
+ const chest={id:i,name,x,y,z,lid,opened:false,reward,amount};treasureChests.push(chest);return chest;
 }
 clearings.forEach(makeTreasureChest);
 function nearbyTreasure(){
@@ -625,6 +642,40 @@ function rewardFireworks(special){
  }
  return html;
 }
+const rewardRecorderIcon='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="recCase" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8b9ae"/><stop offset=".45" stop-color="#60766c"/><stop offset="1" stop-color="#273d35"/></linearGradient></defs><rect x="26" y="7" width="48" height="86" rx="7" fill="url(#recCase)" stroke="#dae8d7" stroke-width="2"/><rect x="32" y="12" width="36" height="17" rx="4" fill="#26372f"/><path d="M37 16h26M37 20h26M37 24h26" stroke="#81968b" stroke-width="2" stroke-dasharray="2 3"/><rect x="34" y="34" width="32" height="20" rx="2" fill="#b9d4a8" stroke="#182e24" stroke-width="2"/><path d="M38 44h4l3-7 4 15 4-12 3 4h6" fill="none" stroke="#365b3e" stroke-width="2"/><circle cx="50" cy="69" r="10" fill="#2d3e36" stroke="#aabaae" stroke-width="2"/><path d="m47 64 8 5-8 5Z" fill="#c8e9cc"/><circle cx="63" cy="85" r="3" fill="#eb5948"/><path d="M34 85h13" stroke="#b4ccbd" stroke-width="2"/></svg>';
+function closeRecorder(){
+ recorderPopup=false;treasureTimer=0;
+ if(recorderSpeech&&window.speechSynthesis)window.speechSynthesis.cancel();
+ recorderSpeech=null;treasureNotice.hidden=true;treasureNotice.innerHTML='';treasureNotice.classList.remove('recorder-modal','special','leaving');
+ reset();
+}
+function playRecording(){
+ const p=document.getElementById('recorderPlay'),status=document.getElementById('recorderStatus');
+ if(!recorderPopup||!p||!status)return;
+ if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){status.textContent=recordingLine;return}
+ try{
+  window.speechSynthesis.cancel();
+  const voice=new SpeechSynthesisUtterance(recordingLine);recorderSpeech=voice;
+  voice.lang='en-US';voice.rate=.88;voice.pitch=.85;voice.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const preferred=voices.find(v=>v.lang==='en-US'&&/daniel|alex|fred|tom|guy|david/i.test(v.name))||voices.find(v=>v.lang==='en-US');
+  if(preferred)voice.voice=preferred;
+  p.textContent='▶ Replay';status.textContent='Playing recording…';
+  voice.onend=()=>{if(recorderPopup&&recorderSpeech===voice){status.textContent=recordingLine;recorderSpeech=null}};
+  voice.onerror=()=>{if(recorderPopup&&recorderSpeech===voice){status.textContent=recordingLine;recorderSpeech=null}};
+  window.speechSynthesis.speak(voice);
+ }catch{status.textContent=recordingLine}
+}
+function showRecorder(first=false){
+ if(!hasRecorder)return;
+ reset();attackPending=false;recorderPopup=true;treasureTimer=0;treasureNotice.hidden=true;
+ treasureNotice.classList.remove('leaving','special');treasureNotice.classList.add('recorder-modal');
+ treasureNotice.innerHTML=(first?rewardFireworks(false):'')+'<div class="recorder-stack"><div class="reward-window"><div class="reward-title">'+(first?'Treasure acquired':'Voice recording')+'</div><div class="reward-item">'+rewardRecorderIcon+'</div><div class="reward-name">Voice Recorder</div><div class="reward-detail">A recording left behind in the Keeper’s House.</div></div><div class="recorder-buttons"><button id="recorderPlay" type="button">▶ Play</button><button id="recorderClose" type="button">Close</button></div><div id="recorderStatus" class="recorder-status" aria-live="polite"></div></div>';
+ treasureNotice.hidden=false;
+ document.getElementById('recorderPlay').addEventListener('click',playRecording);
+ document.getElementById('recorderClose').addEventListener('click',closeRecorder);
+}
+recorderHud.addEventListener('click',()=>showRecorder(false));
 function showTreasureReward(c){
  const special=c.reward==='villageKey';
  treasureNotice.hidden=true;treasureNotice.classList.remove('leaving','special');
@@ -634,6 +685,7 @@ function showTreasureReward(c){
 }
 function openTreasure(c){
  if(!c||c.opened)return false;c.opened=true;
+ if(c.reward==='recorder'){hasRecorder=true;recorderHud.hidden=false;showRecorder(true);return true}
  if(c.reward==='villageKey'){hasVillageKey=true;keyHud.hidden=false}
  else{gemCount+=c.amount;gemCountLabel.textContent=String(gemCount)}
  showTreasureReward(c);
@@ -722,7 +774,7 @@ let slashAudio=null,slashNoise=null;
 function unlockSlashAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!slashAudio){slashAudio=new AC();slashNoise=slashAudio.createBuffer(1,Math.ceil(slashAudio.sampleRate*.24),slashAudio.sampleRate);const data=slashNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;}if(slashAudio.state==='suspended')slashAudio.resume().catch(()=>{});}catch{}}
 window.addEventListener('pointerdown',unlockSlashAudio,{passive:true});window.addEventListener('keydown',unlockSlashAudio);
 function playSlash(){try{if(!slashAudio||slashAudio.state!=='running')return;const t=slashAudio.currentTime,n=slashAudio.createBufferSource(),f=slashAudio.createBiquadFilter(),g=slashAudio.createGain();n.buffer=slashNoise;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(3400,t+.045);f.frequency.exponentialRampToValueAtTime(550,t+.20);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.32,t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(f);f.connect(g);g.connect(slashAudio.destination);n.start(t);n.stop(t+.23);}catch{}}
-function queueAttack(){unlockSlashAudio();if(!attacking&&tryAreaInteraction())return;if(!attacking&&openTreasure(nearbyTreasure()))return;if(!attacking&&cooldown<=0)attackPending=true}
+function queueAttack(){if(recorderPopup)return;unlockSlashAudio();if(!attacking&&tryAreaInteraction())return;if(!attacking&&openTreasure(nearbyTreasure()))return;if(!attacking&&cooldown<=0)attackPending=true}
 function beginAttack(){if(attacking||cooldown>0)return;attacking=true;swingElapsed=0;slashFade=0;attackAngle=walkAngle;attackFacing=facing;cooldown=gameplay.swingCooldown;swingCount++;attackBtn.classList.add('active')}
 function updateGameplay(dt,time){
  gameClock+=dt;cooldown=Math.max(0,cooldown-dt);
@@ -754,7 +806,7 @@ attackBtn.addEventListener('click',e=>{if(e.detail===0)queueAttack()});
 const dashBtn=document.getElementById('dash');
 const dashConfig={duration:.22,speed:12.5,cooldown:.65};
 let dashPending=false,dashTime=0,dashCooldown=0,dashX=0,dashZ=1,padDashHeld=false;
-function queueDash(){if(!defeated&&knockTime<=0&&dashCooldown<=0&&dashTime<=0)dashPending=true}
+function queueDash(){if(!recorderPopup&&!defeated&&knockTime<=0&&dashCooldown<=0&&dashTime<=0)dashPending=true}
 function cancelDash(){dashPending=false;dashTime=0;dashBtn.classList.remove('active')}
 function startDash(x,z){
  const len=Math.hypot(x,z);if(len<1e-6)return false;
@@ -943,6 +995,7 @@ function buildRoom(h){
   else if(p.kind==='crate'){worldBox('Storage crate',wx,.35,z,.83,.70,.78,m.wood);worldBox('Crate band',wx,.52,z-.40,.85,.08,.045,m.beam);rect(wx,z,.42,.39)}
  }
  finishAreaBatch(false);
+ if(h.locked)createTreasureChest({x:h.roomX,y:0,z:2.47},'keeper-recorder',h.name,'recorder');
 }
 function showAreaMessage(message,seconds=2.5){areaMessage.textContent=message;areaMessage.hidden=false;areaMessageTime=seconds}
 function switchArea(id,x,z){
@@ -986,8 +1039,8 @@ function updateWorld(dt){
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.7.0',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
-engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
+window.noGods={version:'0.7.1',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0);if(recorderPopup){updateTreasure(dt);s.render();return}const time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
 if(knockTime>0)cancelDash();
