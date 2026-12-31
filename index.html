@@ -52,11 +52,17 @@
 
 #attack .chestIcon,#attack.openable .swordIcon{display:none}
 #attack.openable .chestIcon{display:block}
+#dash{position:absolute;right:max(33px,calc(env(safe-area-inset-right) + 7px));bottom:max(181px,calc(env(safe-area-inset-bottom) + 168px));width:84px;height:84px;border-radius:50%;border:1px solid #b7d3b788;background:radial-gradient(circle at 50% 42%,#375c4799,#16271ec9 75%);box-shadow:0 3px 16px #080e0a99,inset 0 0 14px #101a1280;display:grid;place-content:center;justify-items:center;gap:3px;color:#d9efcf;touch-action:none;pointer-events:auto;cursor:pointer}
+#dash svg{width:34px;height:34px;filter:drop-shadow(0 1px 2px #000)}
+#dash span{font:600 9px system-ui,sans-serif;letter-spacing:.12em}
+#dash.active,#dash:active{border-color:#d1f8c4;box-shadow:0 0 20px #b6f2ae55,inset 0 0 15px #9ae9a933}
+#dash.cooling:not(.active){opacity:.50}
+@media(max-height:480px){#dash{width:70px;height:70px;right:max(31px,calc(env(safe-area-inset-right) + 5px));bottom:max(133px,calc(env(safe-area-inset-bottom) + 119px))}#dash svg{width:28px;height:28px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.10">v0.6.10</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.11">v0.6.11</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
-<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><span>SWING</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div>
+<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
 <script>
 (() => {
@@ -719,10 +725,35 @@ function preventGameDefault(e){if(e.cancelable)e.preventDefault()}
 attackBtn.addEventListener('touchstart',e=>{preventGameDefault(e);queueAttack()},{passive:false});
 attackBtn.addEventListener('pointerdown',e=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;preventGameDefault(e);queueAttack()});
 attackBtn.addEventListener('click',e=>{if(e.detail===0)queueAttack()});
-function pollAttackPad(){let held=false;try{for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(p&&p.buttons&&p.buttons[2]&&p.buttons[2].pressed){held=true;break}}}catch{}if(held&&!padAttackHeld)queueAttack();padAttackHeld=held}
+const dashBtn=document.getElementById('dash');
+const dashConfig={duration:.22,speed:12.5,cooldown:.65};
+let dashPending=false,dashTime=0,dashCooldown=0,dashX=0,dashZ=1,padDashHeld=false;
+function queueDash(){if(!defeated&&knockTime<=0&&dashCooldown<=0&&dashTime<=0)dashPending=true}
+function cancelDash(){dashPending=false;dashTime=0;dashBtn.classList.remove('active')}
+function startDash(x,z){
+ const len=Math.hypot(x,z);if(len<1e-6)return false;
+ dashX=x/len;dashZ=z/len;dashTime=dashConfig.duration;dashCooldown=dashConfig.cooldown;dashPending=false;
+ walkAngle=Math.atan2(dashX,dashZ);player.rotation.y=walkAngle;resetSlide();
+ return true;
+}
+function stepDash(dt){
+ const t=Math.min(dt,dashTime),distance=dashConfig.speed*t,steps=Math.max(1,Math.ceil(distance/.06));
+ let moved=0;
+ for(let i=0;i<steps;i++){
+  const nx=player.position.x+dashX*distance/steps,nz=player.position.z+dashZ*distance/steps;
+  // No automatic sideways detours: a dash stops against walls, water or cliffs.
+  if(!canStep(nx,nz,heightAt(player.position.x,player.position.z))){dashTime=0;break}
+  player.position.x=nx;player.position.z=nz;moved+=distance/steps;
+ }
+ dashTime=Math.max(0,dashTime-t);return moved;
+}
+dashBtn.addEventListener('touchstart',e=>{preventGameDefault(e);queueDash()},{passive:false});
+dashBtn.addEventListener('pointerdown',e=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;preventGameDefault(e);queueDash()});
+dashBtn.addEventListener('click',e=>{if(e.detail===0)queueDash()});
+function pollAttackPad(){let held=false,dashHeld=false;try{for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(p&&p.buttons){if(p.buttons[2]?.pressed)held=true;if(p.buttons[1]?.pressed)dashHeld=true}}}catch{}if(held&&!padAttackHeld)queueAttack();if(dashHeld&&!padDashHeld)queueDash();padAttackHeld=held;padDashHeld=dashHeld}
 canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
 const keys=new Set();const keyNames=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}});
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}else if(k==='shift'){e.preventDefault();if(!e.repeat)queueDash()}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 let pointer=null,touchOwner=null,joyX=0,joyY=0;
 const joystick=document.getElementById('touch'),thumb=document.getElementById('thumb');
@@ -731,7 +762,7 @@ function releaseJoystick(){
  thumb.style.transform='translate(-50%,-50%)';
  if(old!==null){try{if(joystick.hasPointerCapture?.(old))joystick.releasePointerCapture(old)}catch{}}
 }
-function reset(){keys.clear();releaseJoystick();attackPending=false;padAttackHeld=false}
+function reset(){keys.clear();releaseJoystick();attackPending=false;padAttackHeld=false;padDashHeld=false;cancelDash()}
 for(const event of ['blur','pagehide','pageshow','orientationchange'])window.addEventListener(event,reset);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 document.addEventListener('contextmenu',e=>{preventGameDefault(e);releaseJoystick()},{capture:true});
@@ -777,10 +808,19 @@ let walkDistance=0,frame=0,lastWalking=false,cameraFloor=0;
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.6.10',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.6.11',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
-pollAttackPad();let walking=false,travel=0;if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!canStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
+dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
+if(knockTime>0)cancelDash();
+if(dashPending){if(knockTime<=0&&dashCooldown<=0&&dashTime<=0){const dx=x||y?rX*x+fX*y:Math.sin(walkAngle),dz=x||y?rZ*x+fZ*y:Math.cos(walkAngle);startDash(dx,dz)}dashPending=false}
+let walking=false,travel=0;
+const dashFrame=dashTime>0;
+if(dashFrame){
+ travel=stepDash(dt);walking=travel>1e-6;
+ const screenX=dashX*rX+dashZ*rZ,screenY=dashX*fX+dashZ*fZ;
+ facing=Math.abs(screenX)>Math.abs(screenY)?(screenX>0?'right':'left'):(screenY>0?'up':'down');
+}else if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!canStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
  const steps=Math.max(1,Math.ceil(walkSpeed*dt/.06));for(let i=0;i<steps;i++)advance(dx*walkSpeed*dt/steps,dz*walkSpeed*dt/steps);
  travel=Math.hypot(player.position.x-bx,player.position.z-bz);walking=travel>1e-6;
  // Match the sprite and sword handling to the actual direction of motion.
@@ -794,7 +834,9 @@ const floor=heightAt(player.position.x,player.position.z);
 player.position.y=floor;
 walkDistance=walking?(walkDistance+travel)%strideLength:0;
 updateGameplay(dt,time);updateGrunts(dt,time);updateSplitBodies(dt);updateBlood(dt);updateTreasure(dt);
-const pose=walking?Math.min(gait.length-1,Math.floor(walkDistance/strideLength*gait.length)):-1;
+dashBtn.classList.toggle('active',dashTime>0);
+dashBtn.classList.toggle('cooling',dashCooldown>0);
+const pose=dashFrame&&walking?2:walking?Math.min(gait.length-1,Math.floor(walkDistance/strideLength*gait.length)):-1;
 pixelHero(attacking?attackFacing:facing,pose,attacking);
 actor.position.set(player.position.x,floor+heroGroundOffset,player.position.z);actor.visibility=invulnerable>0&&Math.floor(invulnerable*14)%2===0?.12:1;
 contact.position.set(player.position.x,floor+.04,player.position.z);
