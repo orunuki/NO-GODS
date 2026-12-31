@@ -58,6 +58,12 @@
 #dash.active,#dash:active{border-color:#d1f8c4;box-shadow:0 0 20px #b6f2ae55,inset 0 0 15px #9ae9a933}
 #dash.cooling:not(.active){opacity:.50}
 @media(max-height:480px){#dash{width:70px;height:70px;right:max(31px,calc(env(safe-area-inset-right) + 5px));bottom:max(133px,calc(env(safe-area-inset-bottom) + 119px))}#dash svg{width:28px;height:28px}}
+#bloodDrain{position:absolute;right:max(39px,calc(env(safe-area-inset-right) + 13px));bottom:max(276px,calc(env(safe-area-inset-bottom) + 263px));width:72px;height:72px;border-radius:50%;border:1px solid #b7787e99;background:radial-gradient(circle at 50% 42%,#793540a8,#26141ae8 75%);box-shadow:0 3px 16px #08090a99,inset 0 0 14px #310c1680;display:grid;place-content:center;justify-items:center;gap:2px;color:#f5dbd8;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#bloodDrain svg{width:30px;height:30px;filter:drop-shadow(0 1px 3px #000)}
+#bloodDrain span{font:600 9px system-ui,sans-serif;letter-spacing:.10em}
+#bloodDrain.active,#bloodDrain:active{border-color:#ffc7c6;box-shadow:0 0 22px #e1566f99,inset 0 0 16px #e1566f55}
+#bloodDrain.cooling:not(.active){opacity:.55}
+@media(max-height:480px){#bloodDrain{width:60px;height:60px;right:max(36px,calc(env(safe-area-inset-right) + 10px));bottom:max(212px,calc(env(safe-area-inset-bottom) + 198px))}#bloodDrain svg{width:25px;height:25px}}
 #areaMessage{position:absolute;left:50%;bottom:max(164px,calc(env(safe-area-inset-bottom) + 148px));transform:translateX(-50%);z-index:4;max-width:75%;pointer-events:none;color:#efdfb4;font:600 13px/1.4 system-ui,sans-serif;text-align:center;padding:9px 14px;border:1px solid #af9a61;background:#172019ee;border-radius:6px}
 #areaMessage[hidden]{display:none}
 #attack .doorIcon,#attack.doorway .swordIcon,#attack.doorway .chestIcon{display:none}
@@ -76,9 +82,9 @@
 @media(max-height:480px){#treasureNotice.recorder-modal .reward-window{min-height:168px;padding:12px 16px;gap:3px}#treasureNotice.recorder-modal .reward-item{min-height:72px}#treasureNotice.recorder-modal .reward-item svg{width:67px;height:67px}.recorder-stack{gap:7px}.recorder-buttons button{padding:8px 12px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.8">v0.7.8</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.9">v0.7.9</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; K · DRAIN &nbsp; / &nbsp; X / B / Y</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
-<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
+<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><button id="bloodDrain" type="button" aria-label="Drain nearby blood to restore health"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C16 10 7 19 7 25a13 13 0 0 0 26 0C33 19 24 10 20 3Z" fill="#bf394f" stroke="#f8b7b8" stroke-width="1.7"/><path d="M20 17v14M13 24h14" stroke="#ffe2d8" stroke-width="3" stroke-linecap="round"/></svg><span>DRAIN</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
 <script>
 (() => {
@@ -490,7 +496,9 @@ function renderHealth(){healthHud.innerHTML=Array.from({length:maxHearts},(_,i)=
 function damagePlayer(e){if(invulnerable>0||defeated)return;const dx=player.position.x-e.x,dz=player.position.z-e.z,len=Math.hypot(dx,dz)||1;knockX=dx/len;knockZ=dz/len;knockTime=.20;resetSlide();health=Math.max(0,health-1);invulnerable=1;renderHealth();if(!health){defeated=true;document.getElementById('deathScreen').style.display='grid';}}
 renderHealth();
 const enemies=[],gruntFrames=new Map(),splitBodies=[];
-const bloodDrops=[],bloodStains=[];
+const bloodDrops=[],bloodStains=[],drainParticles=[];
+const drainConfig={radius:3.2,bloodPerHP:4,maxHeal:4,cooldown:.85,stainLifetime:35};
+let drainPending=0,drainCooldown=0,padDrainHeld=false;
 const bloodColors=[
  mat('Crimson droplets','#a41e28','#31070a'),
  mat('Blood red droplets','#c52d35','#450b0d'),
@@ -513,7 +521,45 @@ function leaveBloodStain(p,x,y,z){
  mesh.material=bloodColors[p.color];mesh.isPickable=false;mesh.position.set(x,y+.027,z);
  mesh.rotation.y=Math.random()*Math.PI;bloodStains.push({mesh,age:0});
  // Bound the amount of temporary debris even during repeated battles.
- if(bloodStains.length>140)bloodStains.shift().mesh.dispose();
+ if(bloodStains.length>220)bloodStains.shift().mesh.dispose();
+}
+// A drain consumes real blood meshes, never creating health from empty ground.
+function queueBloodDrain(){
+ if(recorderPopup||defeated||drainPending||drainCooldown>0)return false;
+ if(health>=maxHealth){showAreaMessage('Health is full',1.3);return false}
+ const pos=player.position,baseY=heightAt(pos.x,pos.z),candidates=[];
+ for(const list of [bloodStains,bloodDrops])for(const p of list){
+  const v=p.mesh.position,d=Math.hypot(v.x-pos.x,v.z-pos.z);
+  if(d<=drainConfig.radius&&Math.abs(heightAt(v.x,v.z)-baseY)<.35&&clearSwingPath(pos.x,pos.z,v.x,v.z,baseY))candidates.push({list,p,d});
+ }
+ if(!candidates.length){showAreaMessage('No blood nearby',1.3);return false}
+ candidates.sort((a,b)=>a.d-b.d);
+ const capacity=Math.min(maxHealth-health,drainConfig.maxHeal),selected=candidates.slice(0,capacity*drainConfig.bloodPerHP);
+ drainPending=Math.min(capacity,Math.ceil(selected.length/drainConfig.bloodPerHP));
+ drainCooldown=drainConfig.cooldown;
+ for(const {list,p} of selected){
+  const v=p.mesh.position,mesh=B.MeshBuilder.CreateBox('Absorbed blood',{size:.10},s);
+  mesh.material=bloodColors[1];mesh.isPickable=false;mesh.position.set(v.x,Math.max(v.y,baseY+.07),v.z);
+  drainParticles.push({mesh,x:mesh.position.x,y:mesh.position.y,z:mesh.position.z,age:0,duration:.24+Math.random()*.22,bend:(Math.random()-.5)*.65});
+  list.splice(list.indexOf(p),1);p.mesh.dispose();
+ }
+ return true;
+}
+function finishBloodDrain(){
+ for(const p of drainParticles)p.mesh.dispose();drainParticles.length=0;
+ const restored=Math.min(drainPending,maxHealth-health);drainPending=0;
+ if(restored>0&&!defeated){health+=restored;renderHealth();const fraction=['','¼','½','¾','1'][restored];showAreaMessage('+'+fraction+' heart restored',1.5)}
+}
+function updateBloodDrain(dt){
+ drainCooldown=Math.max(0,drainCooldown-dt);
+ for(let i=drainParticles.length-1;i>=0;i--){
+  const p=drainParticles[i];p.age+=dt;const t=Math.min(1,p.age/p.duration),a=t*t*(3-2*t),arc=Math.sin(Math.PI*t);
+  const tx=player.position.x,tz=player.position.z,ty=player.position.y+.72;
+  p.mesh.position.set(p.x+(tx-p.x)*a+p.bend*arc,p.y+(ty-p.y)*a+.75*arc,p.z+(tz-p.z)*a-p.bend*arc);
+  if(t>=1){p.mesh.dispose();drainParticles.splice(i,1)}
+ }
+ if(drainPending&&!drainParticles.length)finishBloodDrain();
+ bloodBtn.classList.toggle('active',drainPending>0);bloodBtn.classList.toggle('cooling',drainCooldown>0);
 }
 function updateBlood(dt){
  for(let i=bloodDrops.length-1;i>=0;i--){
@@ -524,8 +570,8 @@ function updateBlood(dt){
  }
  for(let i=bloodStains.length-1;i>=0;i--){
   const q=bloodStains[i];q.age+=dt;
-  if(q.age>=12){q.mesh.dispose();bloodStains.splice(i,1)}
-  else if(q.age>10){const scale=Math.max(0,(12-q.age)/2);q.mesh.scaling.x=scale;q.mesh.scaling.z=scale}
+  if(q.age>=drainConfig.stainLifetime){q.mesh.dispose();bloodStains.splice(i,1)}
+  else if(q.age>drainConfig.stainLifetime-2){const scale=Math.max(0,(drainConfig.stainLifetime-q.age)/2);q.mesh.scaling.x=scale;q.mesh.scaling.z=scale}
  }
 }
 function gruntMaterial(dir,frame,hurt=false,attack=0,archer=false){
@@ -855,6 +901,10 @@ function preventGameDefault(e){if(e.cancelable)e.preventDefault()}
 attackBtn.addEventListener('touchstart',e=>{preventGameDefault(e);queueAttack()},{passive:false});
 attackBtn.addEventListener('pointerdown',e=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;preventGameDefault(e);queueAttack()});
 attackBtn.addEventListener('click',e=>{if(e.detail===0)queueAttack()});
+const bloodBtn=document.getElementById('bloodDrain');
+bloodBtn.addEventListener('touchstart',e=>{preventGameDefault(e);queueBloodDrain()},{passive:false});
+bloodBtn.addEventListener('pointerdown',e=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;preventGameDefault(e);queueBloodDrain()});
+bloodBtn.addEventListener('click',e=>{if(e.detail===0)queueBloodDrain()});
 const dashBtn=document.getElementById('dash');
 const dashConfig={duration:.22,speed:12.5,cooldown:.65};
 let dashPending=false,dashTime=0,dashCooldown=0,dashX=0,dashZ=1,padDashHeld=false;
@@ -880,10 +930,10 @@ function stepDash(dt){
 dashBtn.addEventListener('touchstart',e=>{preventGameDefault(e);queueDash()},{passive:false});
 dashBtn.addEventListener('pointerdown',e=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;preventGameDefault(e);queueDash()});
 dashBtn.addEventListener('click',e=>{if(e.detail===0)queueDash()});
-function pollAttackPad(){let held=false,dashHeld=false;try{for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(p&&p.buttons){if(p.buttons[2]?.pressed)held=true;if(p.buttons[1]?.pressed)dashHeld=true}}}catch{}if(held&&!padAttackHeld)queueAttack();if(dashHeld&&!padDashHeld)queueDash();padAttackHeld=held;padDashHeld=dashHeld}
+function pollAttackPad(){let held=false,dashHeld=false,drainHeld=false;try{for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(p&&p.buttons){if(p.buttons[2]?.pressed)held=true;if(p.buttons[1]?.pressed)dashHeld=true;if(p.buttons[3]?.pressed)drainHeld=true}}}catch{}if(held&&!padAttackHeld)queueAttack();if(dashHeld&&!padDashHeld)queueDash();if(drainHeld&&!padDrainHeld)queueBloodDrain();padAttackHeld=held;padDashHeld=dashHeld;padDrainHeld=drainHeld}
 canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
 const keys=new Set();const keyNames=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}else if(k==='shift'){e.preventDefault();if(!e.repeat)queueDash()}});
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}else if(k==='shift'){e.preventDefault();if(!e.repeat)queueDash()}else if(k==='k'){e.preventDefault();if(!e.repeat)queueBloodDrain()}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 let pointer=null,touchOwner=null,joyX=0,joyY=0;
 const joystick=document.getElementById('touch'),thumb=document.getElementById('thumb');
@@ -892,7 +942,7 @@ function releaseJoystick(){
  thumb.style.transform='translate(-50%,-50%)';
  if(old!==null){try{if(joystick.hasPointerCapture?.(old))joystick.releasePointerCapture(old)}catch{}}
 }
-function reset(){keys.clear();releaseJoystick();attackPending=false;padAttackHeld=false;padDashHeld=false;cancelDash()}
+function reset(){keys.clear();releaseJoystick();attackPending=false;padAttackHeld=false;padDashHeld=false;padDrainHeld=false;cancelDash()}
 for(const event of ['blur','pagehide','pageshow','orientationchange'])window.addEventListener(event,reset);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 document.addEventListener('contextmenu',e=>{preventGameDefault(e);releaseJoystick()},{capture:true});
@@ -1107,7 +1157,7 @@ function buildRoom(h){
 }
 function showAreaMessage(message,seconds=2.5){areaMessage.textContent=message;areaMessage.hidden=false;areaMessageTime=seconds}
 function switchArea(id,x,z){
- currentArea=id;areaLock=.75;cancelDash();knockTime=0;attackPending=false;attacking=false;slashFade=0;attackBtn.classList.remove('active');resetSlide();releaseJoystick();
+ if(drainPending)finishBloodDrain();currentArea=id;areaLock=.75;cancelDash();knockTime=0;attackPending=false;attacking=false;slashFade=0;attackBtn.classList.remove('active');resetSlide();releaseJoystick();
  player.position.set(x,heightAt(x,z),z);cameraFloor=player.position.y;camera.target.copyFrom(V(x,cameraFloor+1,z));walkDistance=0;
  const center=id==='forest'?0:id==='village'?villageCenter:cabinDefinitions.find(h=>h.area===id).roomX;
  sun.position.set(center+14,31,13);sun.intensity=id==='forest'?1.85:id==='village'?1.40:1.27;hemi.intensity=id==='forest'?.68:id==='village'?.56:.53;resize();
@@ -1158,7 +1208,7 @@ function updateWorld(dt){
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.7.8',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get arrows(){return arrows.length},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving,archer:e.archer}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.7.9',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get arrows(){return arrows.length},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length,draining:drainParticles.length}},get drainCooldown(){return drainCooldown},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving,archer:e.archer}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0);if(recorderPopup){updateTreasure(dt);s.render();return}const time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
@@ -1184,7 +1234,7 @@ const floor=heightAt(player.position.x,player.position.z);
 // Keep boots on the terrain; smooth only camera height through the stairs.
 player.position.y=floor;
 walkDistance=walking?(walkDistance+travel)%strideLength:0;
-updateGameplay(dt,time);updateGrunts(dt,time);updateArrows(dt);updateSplitBodies(dt);updateBlood(dt);updateTreasure(dt);
+updateGameplay(dt,time);updateGrunts(dt,time);updateArrows(dt);updateSplitBodies(dt);updateBlood(dt);updateBloodDrain(dt);updateTreasure(dt);
 dashBtn.classList.toggle('active',dashTime>0);
 dashBtn.classList.toggle('cooling',dashCooldown>0);
 const pose=dashFrame&&walking?2:walking?Math.min(gait.length-1,Math.floor(walkDistance/strideLength*gait.length)):-1;
