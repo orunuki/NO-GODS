@@ -25,11 +25,17 @@
 @media(any-pointer:coarse),(max-width:700px){#touch{display:block}#hint{display:none}.footer{justify-content:flex-end}.brand{font-size:29px}}
 #healthHud{display:flex;gap:4px;margin-top:10px;align-items:center}#healthHud svg{width:27px;height:25px;filter:drop-shadow(0 2px 2px #080806)}#healthHud .empty .heartFill{fill:#342827}#healthHud .empty .heartShine{opacity:0}
 #deathScreen{position:absolute;inset:0;z-index:8;background:#101713dd;display:none;place-content:center;text-align:center;gap:18px;font:24px Georgia;color:#e3dcc7;pointer-events:auto}#deathScreen button{padding:12px 24px;background:#43352a;color:#eee0c5;border:1px solid #a99879;border-radius:5px;font:16px Georgia}
+#keyHud{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(58px,calc(env(safe-area-inset-top) + 38px));color:#e9c779;font:600 14px system-ui,sans-serif;text-shadow:0 2px 4px #000;display:flex;align-items:center;gap:5px}
+#keyHud[hidden],#treasureNotice[hidden]{display:none}
+#keyHud svg{width:19px;height:19px}
+#treasureNotice{position:absolute;left:50%;bottom:max(164px,calc(env(safe-area-inset-bottom) + 148px));transform:translateX(-50%);max-width:85%;pointer-events:none;padding:12px 18px;border:1px solid #ad925a;background:#151b13ed;color:#f0d79c;border-radius:6px;font:600 14px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 4px 18px #0008}
+#attack .chestIcon,#attack.openable .swordIcon{display:none}
+#attack.openable .chestIcon{display:block}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.8">v0.6.8</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.9">v0.6.9</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
-<button id="attack" type="button" aria-label="Swing sword"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><span>SWING</span></button>
+<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><span>SWING</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
 <script>
 (() => {
@@ -512,6 +518,66 @@ function updateSplitBodies(dt){
 // Prepare the walking and flash frames once, then share between all nine small enemies.
 for(const dir of ['up','down','left','right'])for(const f of [0,1,2,3,4,5,6,7])gruntMaterial(dir,f,false);
 for(const dir of ['up','down','left','right']){gruntMaterial(dir,0,true);for(let a=1;a<=3;a++)gruntMaterial(dir,0,false,a);}
+// One hand-placed treasure chest at the far edge of every clearing.
+const treasureChests=[],chestWood=mat('Chest oak','#654221'),chestDark=mat('Chest interior','#291e15'),chestGold=mat('Chest gold trim','#c6a05a','#38270e');
+const treasureNotice=document.getElementById('treasureNotice'),keyHud=document.getElementById('keyHud'),actionLabel=attackBtn.querySelector('span');
+let hasVillageKey=false,treasureTimer=0,actionChest=null;
+const chestOffsets=[[-3.05,.25],[3.0,.3],[0,2.30],[2.65,-.35],[-2.12,.35]];
+function chestSite(c,offset){
+ const [ox,oz]=offset;
+ // Deterministic alternatives stay within the authored clearing if an obstruction occupies the preferred spot.
+ const candidates=[[ox,oz],[ox*.80,oz*.80],[ox*.60,oz*.60],[0,-c.rz*.73],[0,c.rz*.73],[c.rx*.7,0],[-c.rx*.7,0]];
+ for(const [dx,dz] of candidates){
+  const x=c.x+dx,z=c.z+dz,y=heightAt(x,z);
+  if(!open(x,z)||![[.48,.32],[-.48,.32],[.48,-.32],[-.48,-.32]].every(([a,b])=>open(x+a,z+b)&&heightAt(x+a,z+b)===y))continue;
+  if(![[0,-1],[1,0],[-1,0],[0,1]].some(([a,b])=>open(x+a,z+b)&&heightAt(x+a,z+b)===y))continue;
+  return {x,z,y};
+ }
+ return null;
+}
+function makeTreasureChest(c,i){
+ const site=chestSite(c,chestOffsets[i]);if(!site)return;
+ const {x,y,z}=site,base=new B.TransformNode('Chest base '+i,s),lid=new B.TransformNode('Chest hinge '+i,s);
+ base.position.set(x,y,z);lid.parent=base;lid.position.set(0,.46,.32);
+ const part=(name,parent,px,py,pz,w,h,d,m)=>{const mesh=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);mesh.parent=parent;mesh.position.set(px,py,pz);mesh.material=m;mesh.receiveShadows=true;mesh.isPickable=false;return mesh};
+ // Hollow wooden body with metal banding, and a hinged lid that physically opens.
+ part('Chest bottom',base,0,.075,0,.98,.15,.68,chestDark);
+ for(const sign of [-1,1]){
+  part('Chest side',base,sign*.445,.265,0,.09,.38,.68,chestWood);
+  part('Chest wall',base,0,.265,sign*.295,.98,.38,.09,chestWood);
+  part('Chest band',base,sign*.34,.28,-.349,.075,.36,.025,chestGold);
+  part('Chest lid band',lid,sign*.34,.105,-.32,.075,.08,.68,chestGold);
+ }
+ part('Chest upper rim',base,0,.45,-.315,.98,.055,.07,chestGold);
+ part('Chest lid',lid,0,.056,-.32,1.03,.14,.70,chestWood);
+ part('Chest latch',lid,0,-.035,-.685,.17,.18,.055,chestGold);
+ rect(x,z,.49,.34);
+ // Clear grass directly beneath the chest, without moving any landmarks.
+ for(let j=grassPatches.length-1;j>=0;j--)if(Math.hypot(grassPatches[j].x-x,grassPatches[j].z-z)<.66){grassPatches[j].mesh.dispose();grassPatches.splice(j,1)}
+ treasureChests.push({id:i,name:c.name,x,y,z,lid,opened:false,reward:i===2?'villageKey':'gems',amount:i===2?0:5});
+}
+clearings.forEach(makeTreasureChest);
+function nearbyTreasure(){
+ let best=null,dist=1.22;
+ const p=player.position;
+ // Keep the swing available in close combat; the interaction returns when safe.
+ if(enemies.some(e=>!e.dead&&Math.abs(e.y-p.y)<.4&&Math.hypot(e.x-p.x,e.z-p.z)<1.9))return null;
+ for(const c of treasureChests){const d=Math.hypot(c.x-p.x,c.z-p.z);if(!c.opened&&Math.abs(c.y-p.y)<.3&&d<dist){best=c;dist=d}}
+ return best;
+}
+function openTreasure(c){
+ if(!c||c.opened)return false;c.opened=true;
+ if(c.reward==='villageKey'){hasVillageKey=true;keyHud.hidden=false;treasureNotice.textContent='Village house key acquired!'}
+ else{gemCount+=c.amount;gemCountLabel.textContent=String(gemCount);treasureNotice.textContent='Treasure found: +'+c.amount+' gems'}
+ treasureNotice.hidden=false;treasureTimer=3;
+ return true;
+}
+function updateTreasure(dt){
+ for(const c of treasureChests)if(c.opened)c.lid.rotation.x=Math.min(1.72,c.lid.rotation.x+dt*5);
+ const near=nearbyTreasure();
+ if(near!==actionChest){actionChest=near;attackBtn.classList.toggle('openable',!!near);actionLabel.textContent=near?'OPEN':'SWING';attackBtn.setAttribute('aria-label',near?'Open treasure chest':'Swing sword')}
+ if(treasureTimer>0){treasureTimer=Math.max(0,treasureTimer-dt);if(treasureTimer===0)treasureNotice.hidden=true}
+}
 const gruntSpawns=[[-1.85,.1],[1.9,-1.1],[.85,1.65]];
 function spawnGrunt(c,offset,id){let x=c.x+offset[0],z=c.z+offset[1];if(!open(x,z)){let found=false;for(const [dx,dz] of [[.4,.3],[-.4,.3],[.6,-.3],[-.6,-.4],[0,.7]])if(open(x+dx,z+dz)){x+=dx;z+=dz;found=true;break}if(!found)return}
  const y=heightAt(x,z),sprite=B.MeshBuilder.CreatePlane('Grunt '+id,{width:.79,height:1.10,sideOrientation:B.Mesh.DOUBLESIDE},s);sprite.billboardMode=B.Mesh.BILLBOARDMODE_ALL;sprite.material=gruntMaterial('down',0);sprite.position.set(x,y+.745,z);sprite.isPickable=false;
@@ -584,7 +650,7 @@ let slashAudio=null,slashNoise=null;
 function unlockSlashAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!slashAudio){slashAudio=new AC();slashNoise=slashAudio.createBuffer(1,Math.ceil(slashAudio.sampleRate*.24),slashAudio.sampleRate);const data=slashNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;}if(slashAudio.state==='suspended')slashAudio.resume().catch(()=>{});}catch{}}
 window.addEventListener('pointerdown',unlockSlashAudio,{passive:true});window.addEventListener('keydown',unlockSlashAudio);
 function playSlash(){try{if(!slashAudio||slashAudio.state!=='running')return;const t=slashAudio.currentTime,n=slashAudio.createBufferSource(),f=slashAudio.createBiquadFilter(),g=slashAudio.createGain();n.buffer=slashNoise;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(3400,t+.045);f.frequency.exponentialRampToValueAtTime(550,t+.20);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.32,t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(f);f.connect(g);g.connect(slashAudio.destination);n.start(t);n.stop(t+.23);}catch{}}
-function queueAttack(){unlockSlashAudio();if(!attacking&&cooldown<=0)attackPending=true}
+function queueAttack(){unlockSlashAudio();if(!attacking&&openTreasure(nearbyTreasure()))return;if(!attacking&&cooldown<=0)attackPending=true}
 function beginAttack(){if(attacking||cooldown>0)return;attacking=true;swingElapsed=0;slashFade=0;attackAngle=walkAngle;attackFacing=facing;cooldown=gameplay.swingCooldown;swingCount++;attackBtn.classList.add('active')}
 function updateGameplay(dt,time){
  gameClock+=dt;cooldown=Math.max(0,cooldown-dt);
@@ -671,7 +737,7 @@ let walkDistance=0,frame=0,lastWalking=false,cameraFloor=0;
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.6.8',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.6.9',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 pollAttackPad();let walking=false,travel=0;if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!canStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
@@ -687,7 +753,7 @@ const floor=heightAt(player.position.x,player.position.z);
 // Keep boots on the terrain; smooth only camera height through the stairs.
 player.position.y=floor;
 walkDistance=walking?(walkDistance+travel)%strideLength:0;
-updateGameplay(dt,time);updateGrunts(dt,time);updateSplitBodies(dt);updateBlood(dt);
+updateGameplay(dt,time);updateGrunts(dt,time);updateSplitBodies(dt);updateBlood(dt);updateTreasure(dt);
 const pose=walking?Math.min(gait.length-1,Math.floor(walkDistance/strideLength*gait.length)):-1;
 pixelHero(attacking?attackFacing:facing,pose,attacking);
 actor.position.set(player.position.x,floor+heroGroundOffset,player.position.z);actor.visibility=invulnerable>0&&Math.floor(invulnerable*14)%2===0?.12:1;
