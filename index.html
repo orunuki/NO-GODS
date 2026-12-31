@@ -76,7 +76,7 @@
 @media(max-height:480px){#treasureNotice.recorder-modal .reward-window{min-height:168px;padding:12px 16px;gap:3px}#treasureNotice.recorder-modal .reward-item{min-height:72px}#treasureNotice.recorder-modal .reward-item svg{width:67px;height:67px}.recorder-stack{gap:7px}.recorder-buttons button{padding:8px 12px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.5">v0.7.5</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.6">v0.7.6</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -890,14 +890,31 @@ let walkDistance=0,frame=0,lastWalking=false,cameraFloor=0;
 // controls travel between them. Interiors are built once, from a stable seed.
 const areaTitle=document.getElementById('areaTitle'),areaMessage=document.getElementById('areaMessage');
 const forestGate={x:12.5,z:14.1},villageGate={x:villageCenter,z:-11.7};
+// Original procedural village textures: decayed wood, cracked plaster and mossy shingles.
+function weatheredVillageMat(name,kind,base,repeat=1){
+ const n=128,tex=new B.DynamicTexture(name+' weathered color',{width:n,height:n},s,true),ctx=tex.getContext(),img=ctx.createImageData(n,n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const u=x/n,v=y/n,index=(y*n+x)*4,grain=hash(x+391,y+73),large=noise(u,v,5),fine=noise(u,v,24);
+  let shade=(large-.5)*27+(fine-.5)*14+(grain-.5)*13,mossiness=clamp((noise(u+.14,v+.22,6)-.57)*4);
+  if(kind==='wood'){const row=y%18;shade+=Math.sin((y+Math.sin(x*.055)*1.3)*2.8)*5;shade-=row<2?28:row===2?12:0;if((Math.floor(y/18)%2?x+37:x)%63<1)shade-=13}
+  else if(kind==='roof'){const row=Math.floor(y/18),xx=(x+(row%2)*13)%27;shade-=y%18<2||xx<2?26:0;shade+=hash(row,Math.floor((x+(row%2)*13)/27))*12-6;if(hash(row+18,Math.floor((x+(row%2)*13)/27)+9)>.965)shade-=42;mossiness*=1.25}
+  else {const crack=Math.abs(Math.sin(u*20+v*11+noise(u,v,5)*5));if(crack<.035&&large>.45)shade-=23;shade+=(noise(u,v,12)-.5)*17}
+  img.data[index]=clamp(base[0]+shade-mossiness*10,0,255);
+  img.data[index+1]=clamp(base[1]+shade+mossiness*14,0,255);
+  img.data[index+2]=clamp(base[2]+shade-mossiness*6,0,255);img.data[index+3]=255;
+ }
+ ctx.putImageData(img,0,0);tex.update();tex.uScale=repeat;tex.vScale=repeat;tex.wrapU=B.Texture.WRAP_ADDRESSMODE;tex.wrapV=B.Texture.WRAP_ADDRESSMODE;
+ const m=mat(name,'#ffffff');m.diffuseTexture=tex;return m;
+}
 const villageMats={
- grass:mat('Village ground','#53634a'),path:mat('Village dirt','#897b61'),stone:mat('Village fieldstone','#737970'),
- wood:mat('Cabin timber','#774e33'),beam:mat('Cabin dark beams','#49372b'),plaster:mat('Cabin panels','#a99272'),
- roof:mat('Cabin slate','#3b4942'),roof2:mat('Cabin brown shingles','#63493b'),door:mat('Cabin door','#7f5636'),
- window:mat('Cabin amber windows','#efd081','#aa641f'),metal:mat('Cabin dark iron','#373a35'),
- floor:mat('Interior floorboards','#926b47'),floor2:mat('Interior floorboards dark','#825d3e'),
- linen:mat('Interior linen','#d5c5a0'),bedspread:mat('Interior blanket','#526e59'),red:mat('Interior red rug','#88554b'),
- blue:mat('Interior blue rug','#496e74'),green:mat('Interior green rug','#6d7950'),gold:mat('Interior gold','#c7a860','#44260c')
+ grass:earth,path:mud,stone:stone,
+ wood:weatheredVillageMat('Cabin weathered timber','wood',[74,59,43],2),beam:mat('Cabin dark beams','#383129'),plaster:weatheredVillageMat('Cabin cracked plaster','plaster',[93,94,79],2),
+ roof:weatheredVillageMat('Cabin mossy slate','roof',[49,59,53],2),roof2:weatheredVillageMat('Cabin worn brown shingles','roof',[65,54,45],2),door:weatheredVillageMat('Cabin old door','wood',[77,60,43]),
+ window:mat('Cabin dim amber windows','#bda477','#735022'),metal:mat('Cabin dark iron','#30342f'),
+ floor:weatheredVillageMat('Interior worn floorboards','wood',[94,73,50],1),floor2:mat('Interior floorboards dark','#514333'),
+ linen:mat('Interior linen','#a59e83'),bedspread:mat('Interior blanket','#425b48'),red:mat('Interior faded red rug','#69453e'),
+ blue:mat('Interior faded blue rug','#38575c'),green:mat('Interior green rug','#536447'),gold:mat('Interior tarnished gold','#ac915d','#39290b'),
+ moss:mat('Village moss','#536b39'),rubble:mat('Village rubble','#454d43'),crack:mat('Weathered wall scars','#353b32')
 };
 const builtRooms=new Set(),roomLayouts=new Map();let villageBuilt=false,areaLock=0,areaMessageTime=0,doorContext=null,areaBatch=null;
 function worldBox(name,x,y,z,w,h,d,material,rotationX=0){
@@ -947,7 +964,42 @@ function buildCabin(h){
  }
  worldBox('Doorstep',x,.08,z-2.42,1.34,.16,.66,m.stone);
  if(h.locked){h.lockPlate=worldBox('Golden lock plate',x,.91,z-2.24,.24,.29,.04,m.gold);if(areaBatch)areaBatch.pop()}
+ // A few individual scars on every cabin: missing plaster, patched timber,
+ // broken ridge pieces, moss and fallen fragments. Keep the structure usable.
+ for(let j=0;j<5;j++){
+  const sign=j%2?-1:1,dx=sign*(.80+hash(h.id*17+j,88)*1.13),yy=.48+hash(h.id*17+j,93)*1.6;
+  const scar=worldBox('Exposed damaged plaster',x+dx,yy,z-2.03,.16+hash(j,h.id+6)*.32,.09+hash(j,h.id+9)*.20,.025,m.crack);scar.rotation.z=(hash(j,h.id+13)-.5)*.9;
+ }
+ const damageSide=h.id%2?1:-1;
+ if(h.id%3!==1){const board=worldBox('Weathered window repair',x+damageSide*1.46,1.55,z-2.23,.79,.16,.07,m.wood);board.rotation.z=damageSide*.37}
+ for(let j=0;j<7;j++){
+  const dx=(j%2?1:-1)*(1.0+hash(h.id+j,36)*1.3),dz=(j%3===0?2.2:-2.10);
+  const fleck=worldBox('Clinging moss',x+dx,.21+hash(h.id,j+47)*.25,z+dz,.14+hash(j,h.id+23)*.38,.12,.07,m.moss);fleck.rotation.z=(hash(j,h.id+1)-.5)*.8;
+ }
+ for(let j=0;j<4;j++){
+  const dx=damageSide*(2.57+hash(h.id*8+j,12)*.44),dz=z-1.4+hash(j,h.id*8+4)*2.8;
+  const debris=worldBox('Tumbled cabin fragments',x+dx,.065,dz,.15+hash(j,h.id+6)*.28,.11,.14+hash(j,h.id+3)*.24,j%2?m.wood:m.rubble);debris.rotation.y=hash(h.id,j)*Math.PI;
+ }
+ const ridge=worldBox('Loose roof ridge',x+damageSide*1.55,3.51,z,.62,.10,.27,m.rubble);ridge.rotation.z=damageSide*.12;
  rect(x,z,2.3,2.04);
+}
+function makeVillageUndergrowth(){
+ // Hundreds of fixed, low-poly grass tufts in one batched mesh; no random rerolls or collision.
+ const positions=[],indices=[],normals=[],colors=[],uvs=[];
+ for(let i=0;i<580;i++){
+  const x=146.65+hash(i,803)*26.7,z=-12.25+hash(i,907)*24.5;
+  const onPath=Math.abs(x-160)<1.32||Math.abs(z+7.45)<.91||Math.abs(z-2.5)<.91;
+  if(!open(x,z)||(onPath&&hash(i,196)>.12)||cabinDefinitions.some(h=>Math.abs(x-h.x)<1.15&&Math.abs(z-h.doorZ)<.85))continue;
+  for(let j=0;j<5;j++){
+   const a=hash(i*5+j,401)*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a),w=.036+hash(i,j+7)*.045,h=.13+hash(i*5+j,52)*.42,
+   bx=x+(hash(i*5+j,81)-.5)*.26,bz=z+(hash(i*5+j,91)-.5)*.26,k=positions.length/3;
+   positions.push(bx-dx*w,.027,bz-dz*w,bx+dx*w,.027,bz+dz*w,bx+dx*.08,h,bz+dz*.08);
+   indices.push(k,k+1,k+2);uvs.push(0,0,1,0,.5,1);
+   const t=.55+hash(i,j)*.4;colors.push(.31*t,.44*t,.22*t,1,.31*t,.44*t,.22*t,1,.66*t,.80*t,.39*t,1);
+  }
+ }
+ B.VertexData.ComputeNormals(positions,indices,normals);const mesh=new B.Mesh('Village overgrown grass',s),data=new B.VertexData();data.positions=positions;data.indices=indices;data.normals=normals;data.uvs=uvs;data.colors=colors;data.applyToMesh(mesh);
+ const m=mat('Village wild grass','#c6d79a');m.backFaceCulling=false;mesh.material=m;mesh.receiveShadows=true;mesh.isPickable=false;
 }
 function buildVillage(){
  if(villageBuilt)return;villageBuilt=true;areaBatch=[];
@@ -969,6 +1021,9 @@ function buildVillage(){
  const wellX=155.8,wellZ=.1;
  const well=B.MeshBuilder.CreateCylinder('Village stone well',{diameter:1.25,height:.78,tessellation:10},s);well.position.set(wellX,.39,wellZ);well.material=m.stone;well.isPickable=false;
  const cap=B.MeshBuilder.CreateCylinder('Well opening',{diameter:.92,height:.04,tessellation:10},s);cap.position.set(wellX,.80,wellZ);cap.material=m.metal;cap.isPickable=false;circle(wellX,wellZ,.69);finishAreaBatch(true);
+ // A ragged forest fringe and dead trees mirror the sanctuary, without blocking roads or doors.
+ for(const [x,z,h,dead] of [[147.4,-10.5,4.4,false],[172.2,-10.5,4.6,true],[147.35,1.0,4.9,false],[172.75,1.15,4.1,false],[154.9,11.0,4.7,true],[165.5,11.3,5.0,false]])tree(x,z,h,dead,true);
+ makeVillageUndergrowth();
 }
 function roomPlan(h){
  // Independent seed: the same cabin ID always has the same plan, including after reload.
@@ -1006,7 +1061,7 @@ function switchArea(id,x,z){
  currentArea=id;areaLock=.75;cancelDash();knockTime=0;attackPending=false;attacking=false;slashFade=0;attackBtn.classList.remove('active');resetSlide();releaseJoystick();
  player.position.set(x,heightAt(x,z),z);cameraFloor=player.position.y;camera.target.copyFrom(V(x,cameraFloor+1,z));walkDistance=0;
  const center=id==='forest'?0:id==='village'?villageCenter:cabinDefinitions.find(h=>h.area===id).roomX;
- sun.position.set(center+14,31,13);resize();
+ sun.position.set(center+14,31,13);sun.intensity=id==='forest'?1.85:id==='village'?1.40:1.27;hemi.intensity=id==='forest'?.68:id==='village'?.56:.53;resize();
  areaTitle.textContent=id==='forest'?'I · The Drowned Sanctuary':id==='village'?'II · Wrenwood Village':cabinDefinitions.find(h=>h.area===id).name;
  actionChest=undefined;doorContext=undefined;
 }
@@ -1054,7 +1109,7 @@ function updateWorld(dt){
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.7.5',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.7.6',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0);if(recorderPopup){updateTreasure(dt);s.render();return}const time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
