@@ -58,11 +58,15 @@
 #dash.active,#dash:active{border-color:#d1f8c4;box-shadow:0 0 20px #b6f2ae55,inset 0 0 15px #9ae9a933}
 #dash.cooling:not(.active){opacity:.50}
 @media(max-height:480px){#dash{width:70px;height:70px;right:max(31px,calc(env(safe-area-inset-right) + 5px));bottom:max(133px,calc(env(safe-area-inset-bottom) + 119px))}#dash svg{width:28px;height:28px}}
+#areaMessage{position:absolute;left:50%;bottom:max(164px,calc(env(safe-area-inset-bottom) + 148px));transform:translateX(-50%);z-index:4;max-width:75%;pointer-events:none;color:#efdfb4;font:600 13px/1.4 system-ui,sans-serif;text-align:center;padding:9px 14px;border:1px solid #af9a61;background:#172019ee;border-radius:6px}
+#areaMessage[hidden]{display:none}
+#attack .doorIcon,#attack.doorway .swordIcon,#attack.doorway .chestIcon{display:none}
+#attack.doorway .doorIcon{display:block}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.11">v0.6.11</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.0">v0.7.0</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
-<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div>
+<button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
 <script>
 (() => {
@@ -73,10 +77,10 @@ engine.setHardwareScalingLevel(Math.max(1,window.devicePixelRatio/1.5));
 const scene=new B.Scene(engine);
 scene.clearColor=new B.Color4(.035,.055,.047,1);scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.010;scene.fogColor=new B.Color3(.055,.085,.066);
 scene.ambientColor=new B.Color3(.22,.25,.20);
-const spawn={x:-3.2,z:-10.3};
+const spawn={x:-3.2,z:-10.3};let currentArea="forest";
 const camera=new B.ArcRotateCamera('Follow',-Math.PI/2,Math.PI/3.65,33,V(spawn.x,1.0,spawn.z),scene);
 camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=100;camera.inputs.clear();
-function resize(){engine.resize();const a=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight()),h=a<.8?10.2:9.3;camera.orthoTop=h;camera.orthoBottom=-h;camera.orthoLeft=-h*a;camera.orthoRight=h*a}
+function resize(){engine.resize();const a=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight()),h=currentArea.startsWith('cabin-')?(a<.8?7.3:5.3):a<.8?10.2:9.3;camera.orthoTop=h;camera.orthoBottom=-h;camera.orthoLeft=-h*a;camera.orthoRight=h*a}
 resize();window.addEventListener('resize',resize);
 const hemi=new B.HemisphericLight('Clouded sky',V(.2,1,.3),scene);hemi.intensity=.68;hemi.diffuse=new B.Color3(.76,.85,.79);hemi.groundColor=new B.Color3(.13,.17,.14);
 const sun=new B.DirectionalLight('Cold sunlight',V(-.42,-1,-.22),scene);sun.position=V(14,31,13);sun.intensity=1.85;sun.diffuse=new B.Color3(.90,.94,.79);sun.shadowMinZ=1;sun.shadowMaxZ=75;sun.shadowFrustumSize=52;
@@ -297,8 +301,25 @@ function pixelHero(facing,frame,swing=false){
 }
 let facing='up';pixelHero(facing,-1);actor.position.set(player.position.x,heroGroundOffset,player.position.z);contact.position.set(player.position.x,.042,player.position.z);
 const radius=.27;
+const villageCenter=160;
+const cabinDefinitions=[
+ {id:0,name:'Birch Cabin',x:151,z:-4.4},
+ {id:1,name:'Hearth Cottage',x:160,z:-4.4},
+ {id:2,name:'Wren House',x:169,z:-4.4},
+ {id:3,name:'Bramble Lodge',x:151,z:5.6},
+ {id:4,name:'Keeper’s House',x:160,z:5.6,locked:true},
+ {id:5,name:'Ashwood Cabin',x:169,z:5.6}
+].map(h=>({...h,roomX:320+h.id*55,area:'cabin-'+h.id,doorZ:h.z-2.52}));
+const worldAreas=[
+ {id:'forest',minX:-16.8,maxX:16.8,minZ:-16.8,maxZ:16.8},
+ {id:'village',minX:146,maxX:174,minZ:-13,maxZ:13},
+ ...cabinDefinitions.map(h=>({id:h.area,minX:h.roomX-4.45,maxX:h.roomX+4.45,minZ:-3.45,maxZ:3.45}))
+];
+function areaBounds(x,z){return worldAreas.find(a=>x>=a.minX&&x<=a.maxX&&z>=a.minZ&&z<=a.maxZ)||null}
+function insideArea(a,x,z){return !!a&&x>=a.minX+radius&&x<=a.maxX-radius&&z>=a.minZ+radius&&z<=a.maxZ-radius}
+function deepWater(a,x,z){return a?.id==='forest'&&lakeD(x,z,radius)<1}
 function heightAt(x,z){if(x>=platform.minX&&x<=platform.maxX&&z>=platform.minZ&&z<=platform.maxZ)return topY;if(Math.abs(x-stair.x)<=stair.width/2&&z>=stair.z&&z<endZ)return Math.min(stair.count,Math.floor((z-stair.z)/stair.depth)+1)*stair.rise;return 0}
-function open(x,z){if(x< -16.8+radius||x>16.8-radius||z< -16.8+radius||z>16.8-radius||lakeD(x,z,radius)<1)return false;
+function open(x,z){const area=areaBounds(x,z);if(!insideArea(area,x,z)||deepWater(area,x,z))return false;
 for(const o of solids){if(o.r!==undefined){if(Math.hypot(x-o.x,z-o.z)<o.r+radius)return false}else if(Math.abs(x-o.x)<o.hx+radius&&Math.abs(z-o.z)<o.hz+radius)return false}return true}
 function canStep(x,z,fromY){if(!open(x,z))return false;return Math.abs(heightAt(x,z)-fromY)<=.26}
 // Collision response: choose the closest safe movement vector along a solid's edge.
@@ -343,14 +364,14 @@ function advance(dx,dz){
  slideMemory.clear=0;
  // Keep strict blocking for map limits, deep water and unsafe vertical drops.
  // Movement with a sideways component still slides along those boundaries naturally.
- const tx=x+dx,tz=z+dz,limit=16.8-radius;
- const hard=tx< -limit||tx>limit||tz< -limit||tz>limit||lakeD(tx,tz,radius)<1||Math.abs(heightAt(tx,tz)-y)>.26;
+ const tx=x+dx,tz=z+dz,area=areaBounds(x,z);
+ const hard=!insideArea(area,tx,tz)||deepWater(area,tx,tz)||Math.abs(heightAt(tx,tz)-y)>.26;
  const obstacle=hard?null:solidAt(tx,tz);
  if(!obstacle){
   let nx=0,nz=0;
-  if(tx< -limit)nx=1;else if(tx>limit)nx=-1;
-  if(tz< -limit)nz=1;else if(tz>limit)nz=-1;
-  if(!nx&&!nz&&lakeD(tx,tz,radius)<1){
+  if(area){if(tx<area.minX+radius)nx=1;else if(tx>area.maxX-radius)nx=-1;
+  if(tz<area.minZ+radius)nz=1;else if(tz>area.maxZ-radius)nz=-1;}
+  if(!nx&&!nz&&deepWater(area,tx,tz)){
    nx=(x-lake.x)/((lake.rx+radius)**2);nz=(z-lake.z)/((lake.rz+radius)**2);
   }
   const nl=Math.hypot(nx,nz);if(nl>1e-7){
@@ -620,8 +641,13 @@ function openTreasure(c){
 }
 function updateTreasure(dt){
  for(const c of treasureChests)if(c.opened)c.lid.rotation.x=Math.min(1.72,c.lid.rotation.x+dt*5);
- const near=nearbyTreasure();
- if(near!==actionChest){actionChest=near;attackBtn.classList.toggle('openable',!!near);actionLabel.textContent=near?'OPEN':'SWING';attackBtn.setAttribute('aria-label',near?'Open treasure chest':'Swing sword')}
+ const near=nearbyTreasure(),door=nearbyDoor();
+ if(near!==actionChest||door!==doorContext){
+  actionChest=near;doorContext=door;
+  attackBtn.classList.toggle('openable',!!near&&!door);attackBtn.classList.toggle('doorway',!!door);
+  const label=door?(currentArea==='village'?(door.locked&&!door.unlocked&&!hasVillageKey?'LOCKED':'ENTER'):'EXIT'):near?'OPEN':'SWING';
+  actionLabel.textContent=label;attackBtn.setAttribute('aria-label',door?(label==='EXIT'?'Exit house':'Enter '+door.name):near?'Open treasure chest':'Swing sword')
+ }
  if(treasureTimer>0){treasureTimer=Math.max(0,treasureTimer-dt);if(treasureTimer<=.28)treasureNotice.classList.add('leaving');if(treasureTimer===0){treasureNotice.hidden=true;treasureNotice.innerHTML='';treasureNotice.classList.remove('leaving','special')}}
 }
 const gruntSpawns=[[-1.85,.1],[1.9,-1.1],[.85,1.65]];
@@ -696,7 +722,7 @@ let slashAudio=null,slashNoise=null;
 function unlockSlashAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!slashAudio){slashAudio=new AC();slashNoise=slashAudio.createBuffer(1,Math.ceil(slashAudio.sampleRate*.24),slashAudio.sampleRate);const data=slashNoise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;}if(slashAudio.state==='suspended')slashAudio.resume().catch(()=>{});}catch{}}
 window.addEventListener('pointerdown',unlockSlashAudio,{passive:true});window.addEventListener('keydown',unlockSlashAudio);
 function playSlash(){try{if(!slashAudio||slashAudio.state!=='running')return;const t=slashAudio.currentTime,n=slashAudio.createBufferSource(),f=slashAudio.createBiquadFilter(),g=slashAudio.createGain();n.buffer=slashNoise;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(3400,t+.045);f.frequency.exponentialRampToValueAtTime(550,t+.20);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.32,t+.035);g.gain.exponentialRampToValueAtTime(.001,t+.22);n.connect(f);f.connect(g);g.connect(slashAudio.destination);n.start(t);n.stop(t+.23);}catch{}}
-function queueAttack(){unlockSlashAudio();if(!attacking&&openTreasure(nearbyTreasure()))return;if(!attacking&&cooldown<=0)attackPending=true}
+function queueAttack(){unlockSlashAudio();if(!attacking&&tryAreaInteraction())return;if(!attacking&&openTreasure(nearbyTreasure()))return;if(!attacking&&cooldown<=0)attackPending=true}
 function beginAttack(){if(attacking||cooldown>0)return;attacking=true;swingElapsed=0;slashFade=0;attackAngle=walkAngle;attackFacing=facing;cooldown=gameplay.swingCooldown;swingCount++;attackBtn.classList.add('active')}
 function updateGameplay(dt,time){
  gameClock+=dt;cooldown=Math.max(0,cooldown-dt);
@@ -805,10 +831,162 @@ function input(){let x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a'
 if(!x&&!y){x=joyX;y=joyY;try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const a=p.axes[0]||0,b=-(p.axes[1]||0);if(Math.hypot(a,b)>.19){x=a;y=b;break}}}catch{}}
 let len=Math.hypot(x,y);if(len<.12)return [0,0];return [x/len,y/len]}
 let walkDistance=0,frame=0,lastWalking=false,cameraFloor=0;
+// World areas are separated in the same scene. The same player, inventory and
+// controls travel between them. Interiors are built once, from a stable seed.
+const areaTitle=document.getElementById('areaTitle'),areaMessage=document.getElementById('areaMessage');
+const forestGate={x:12.5,z:14.1},villageGate={x:villageCenter,z:-11.7};
+const villageMats={
+ grass:mat('Village ground','#53634a'),path:mat('Village dirt','#897b61'),stone:mat('Village fieldstone','#737970'),
+ wood:mat('Cabin timber','#774e33'),beam:mat('Cabin dark beams','#49372b'),plaster:mat('Cabin panels','#a99272'),
+ roof:mat('Cabin slate','#3b4942'),roof2:mat('Cabin brown shingles','#63493b'),door:mat('Cabin door','#7f5636'),
+ window:mat('Cabin amber windows','#efd081','#aa641f'),metal:mat('Cabin dark iron','#373a35'),
+ floor:mat('Interior floorboards','#926b47'),floor2:mat('Interior floorboards dark','#825d3e'),
+ linen:mat('Interior linen','#d5c5a0'),bedspread:mat('Interior blanket','#526e59'),red:mat('Interior red rug','#88554b'),
+ blue:mat('Interior blue rug','#496e74'),green:mat('Interior green rug','#6d7950'),gold:mat('Interior gold','#c7a860','#44260c')
+};
+const builtRooms=new Set(),roomLayouts=new Map();let villageBuilt=false,areaLock=0,areaMessageTime=0,doorContext=null,areaBatch=null;
+function worldBox(name,x,y,z,w,h,d,material,rotationX=0){
+ const mesh=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);mesh.position.set(x,y,z);mesh.rotation.x=rotationX;mesh.material=material;mesh.receiveShadows=true;mesh.isPickable=false;if(areaBatch)areaBatch.push(mesh);return mesh;
+}
+function finishAreaBatch(cast){
+ const batch=areaBatch;areaBatch=null;const byMaterial=new Map();
+ for(const mesh of batch){if(!byMaterial.has(mesh.material))byMaterial.set(mesh.material,[]);byMaterial.get(mesh.material).push(mesh)}
+ for(const [material,meshes] of byMaterial){const merged=meshes.length===1?meshes[0]:B.Mesh.MergeMeshes(meshes,true,true,undefined,false,false);if(merged){merged.material=material;merged.receiveShadows=true;merged.isPickable=false;if(cast&&![villageMats.grass,villageMats.path,villageMats.floor,villageMats.floor2].includes(material))shadow.addShadowCaster(merged)}}
+}
+function worldLabel(name,x,y,z,width=2.9){
+ const tex=new B.DynamicTexture('Area sign '+name,{width:512,height:112},s,false,B.Texture.NEAREST_SAMPLINGMODE);
+ const ctx=tex.getContext();ctx.clearRect(0,0,512,112);ctx.fillStyle='#1b251ddd';ctx.fillRect(3,3,506,106);
+ ctx.strokeStyle='#c2a66c';ctx.lineWidth=5;ctx.strokeRect(5,5,502,102);ctx.font='bold 40px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f1deb1';ctx.fillText(name,256,56,470);tex.hasAlpha=true;tex.update();
+ const m=new B.StandardMaterial('Area sign material '+name,s);m.diffuseTexture=tex;m.emissiveTexture=tex;m.useAlphaFromDiffuseTexture=true;m.disableLighting=true;m.diffuseColor=B.Color3.Black();m.emissiveColor=B.Color3.White();m.backFaceCulling=false;m.transparencyMode=B.Material.MATERIAL_ALPHATEST;
+ const mesh=B.MeshBuilder.CreatePlane('Area sign '+name,{width,height:width*112/512,sideOrientation:B.Mesh.DOUBLESIDE},s);mesh.material=m;mesh.billboardMode=B.Mesh.BILLBOARDMODE_ALL;mesh.position.set(x,y,z);mesh.isPickable=false;return mesh;
+}
+function makeGate(x,z,title){
+ const m=villageMats;
+ for(const dx of [-1.25,1.25]){
+  worldBox('Gate plinth',x+dx,.18,z,.45,.36,.55,m.stone);
+  worldBox('Gate pillar',x+dx,.95,z,.27,1.55,.35,m.beam);
+  worldBox('Gate lantern',x+dx,1.75,z,.24,.32,.24,m.window);
+ }
+ worldBox('Gate overhead beam',x,1.94,z,2.8,.18,.29,m.beam);
+ worldLabel(title,x,2.45,z,3.25);
+}
+makeGate(forestGate.x,forestGate.z,'TO THE VILLAGE');
+function buildCabin(h){
+ const m=villageMats,roof=h.id%2?m.roof2:m.roof,x=h.x,z=h.z;
+ worldBox('Cabin foundation',x,.12,z,4.8,.24,4.25,m.stone);
+ worldBox('Cabin walls',x,1.28,z,4.52,2.23,4.0,m.plaster);
+ for(const xx of [-2.17,2.17])for(const zz of [-1.96,1.96])worldBox('Timber corner',x+xx,1.28,z+zz,.19,2.21,.19,m.beam);
+ for(const yy of [.35,2.33]){worldBox('Front timber beam',x,yy,z-2.02,4.6,.16,.14,m.beam);worldBox('Back timber beam',x,yy,z+2.02,4.6,.16,.14,m.beam)}
+ worldBox('Sloped roof front',x,2.82,z-1.12,5.1,.18,2.66,roof,-.47);
+ worldBox('Sloped roof rear',x,2.82,z+1.12,5.1,.18,2.66,roof,.47);
+ worldBox('Roof ridge',x,3.43,z,5.16,.15,.22,m.beam);
+ worldBox('Stone chimney',x+1.45,3.12,z+.95,.48,1.71,.58,m.stone);
+ worldBox('Door frame',x,.99,z-2.06,1.08,1.75,.15,m.beam);
+ h.doorMesh=worldBox('Cabin door',x,.98,z-2.16,.85,1.57,.11,h.locked?m.beam:m.door);if(areaBatch)areaBatch.pop();
+ worldBox('Door knob',x+.27,1.02,z-2.23,.12,.12,.06,m.gold);
+ for(const dx of [-1.46,1.46]){
+  worldBox('Window frame',x+dx,1.48,z-2.06,.77,.86,.13,m.beam);
+  worldBox('Lit window',x+dx,1.48,z-2.14,.59,.66,.045,m.window);
+  worldBox('Window mullion',x+dx,1.48,z-2.18,.07,.68,.055,m.beam);worldBox('Window crossbar',x+dx,1.48,z-2.18,.61,.07,.055,m.beam);
+ }
+ worldBox('Doorstep',x,.08,z-2.42,1.34,.16,.66,m.stone);
+ if(h.locked)worldBox('Golden lock plate',x,.91,z-2.24,.24,.29,.04,m.gold);
+ rect(x,z,2.3,2.04);
+}
+function buildVillage(){
+ if(villageBuilt)return;villageBuilt=true;areaBatch=[];
+ const m=villageMats;
+ worldBox('Village meadow',160,-.16,0,28,.3,26,m.grass);
+ worldBox('Village main street',160,.008,0,3.0,.025,25.2,m.path);
+ for(const z of [-7.45,2.5])worldBox('Cabin lane',160,.019,z,25.5,.024,2.0,m.path);
+ for(const h of cabinDefinitions)buildCabin(h);
+ // Low stone boundary, spaced wooden posts, and small garden plots.
+ for(const x of [146.3,173.7])worldBox('Village boundary wall',x,.24,0,.38,.48,25.5,m.stone);
+ worldBox('Village north wall',160,.24,12.7,27.7,.48,.38,m.stone);
+ for(let i=0;i<9;i++){const x=147.7+i*3.07;for(const z of [-12.75,12.75])if(Math.abs(x-160)>2)worldBox('Fence post',x,.43,z,.18,.86,.18,m.beam)}
+ for(const h of cabinDefinitions){const gx=h.x+3.1,gz=h.z+.45;if(gx>172.7)continue;
+  worldBox('Small herb garden',gx,.06,gz,1.05,.13,1.5,m.path);
+  for(let i=0;i<6;i++)worldBox('Garden herb',gx-.25+(i%2)*.49,.20,gz-.45+Math.floor(i/2)*.45,.23,.30,.23,m.green);
+ }
+ // Wooden direction marker and a well in the central square.
+ makeGate(villageGate.x,villageGate.z,'TO THE SANCTUARY');
+ const wellX=155.8,wellZ=.1;
+ const well=B.MeshBuilder.CreateCylinder('Village stone well',{diameter:1.25,height:.78,tessellation:10},s);well.position.set(wellX,.39,wellZ);well.material=m.stone;well.isPickable=false;
+ const cap=B.MeshBuilder.CreateCylinder('Well opening',{diameter:.92,height:.04,tessellation:10},s);cap.position.set(wellX,.80,wellZ);cap.material=m.metal;cap.isPickable=false;circle(wellX,wellZ,.69);finishAreaBatch(true);
+}
+function roomPlan(h){
+ // Independent seed: the same cabin ID always has the same plan, including after reload.
+ let r=(0x51e7a11d+Math.imul(h.id+1,0x9e3779b9))>>>0;
+ const rand=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};
+ const side=rand()>.5?1:-1,offset=(rand()-.5)*.45,material=Math.floor(rand()*3),shelfZ=.75+rand()*.65;
+ return [{kind:'bed',x:side*3.1,z:1.8+offset,variant:material},{kind:'table',x:-side*2.6,z:-.6+offset,variant:0},
+ {kind:'shelf',x:-side*3.65,z:shelfZ,variant:Math.floor(rand()*4)},{kind:'stove',x:side*3.35,z:-1.8,variant:0},
+ {kind:'rug',x:0,z:.45,variant:material},{kind:'crate',x:-side*2.15,z:2.35,variant:0}];
+}
+function buildRoom(h){
+ if(builtRooms.has(h.id))return;builtRooms.add(h.id);areaBatch=[];
+ const m=villageMats,x=h.roomX,plan=roomPlan(h);roomLayouts.set(h.id,plan);
+ // Overhead cutaway: the roof is omitted and front wall is low so the player stays visible.
+ worldBox('Room foundation',x,-.14,0,8.9,.28,6.9,m.beam);
+ for(let i=0;i<15;i++)worldBox('Wooden floor plank',x-4.18+i*.596,.012,0,.585,.035,6.86,i%3===0?m.floor2:m.floor);
+ worldBox('Back interior wall',x,.82,3.4,8.9,1.65,.14,m.plaster);
+ for(const side of [-1,1]){worldBox('Side interior wall',x+side*4.38,.53,0,.14,1.07,6.9,m.plaster);worldBox('Front low wall',x+side*2.66,.18,-3.4,3.45,.36,.15,m.beam)}
+ worldBox('Back timber',x,1.58,3.31,8.9,.15,.12,m.beam);
+ worldBox('Door mat',x,.04,-2.9,1.4,.025,.65,m.green);
+ worldBox('Back window',x,1.04,3.30,1.35,.68,.075,m.window);
+ for(const p of plan){const wx=x+p.x,z=p.z,cloth=[m.green,m.red,m.blue][p.variant%3];
+  if(p.kind==='bed'){worldBox('Bed frame',wx,.22,z,1.22,.42,2.0,m.beam);worldBox('Mattress',wx,.49,z,1.14,.15,1.84,m.linen);worldBox('Folded blanket',wx,.59,z-.25,1.15,.07,1.28,cloth);worldBox('Pillow',wx,.60,z+.64,.9,.16,.41,m.linen);rect(wx,z,.61,1.0)}
+  else if(p.kind==='table'){worldBox('Table top',wx,.78,z,1.32,.13,.94,m.wood);for(const a of [-.50,.5])for(const b of [-.34,.34])worldBox('Table leg',wx+a,.36,z+b,.12,.72,.12,m.beam);worldBox('Table stool',wx,.24,z-.92,.58,.48,.58,m.wood);rect(wx,z,.67,.48);rect(wx,z-.92,.29,.29)}
+  else if(p.kind==='shelf'){worldBox('Bookcase back',wx,.76,z,.49,1.5,1.36,m.beam);for(let j=0;j<3;j++){worldBox('Shelf',wx,.22+j*.44,z,.68,.10,1.40,m.wood);for(let k=0;k<3+(p.variant%2);k++)worldBox('Book',wx,.39+j*.44,z-.44+k*.23,.26,.23,.16,[m.red,m.green,m.blue,m.linen][(k+j+p.variant)%4])}rect(wx,z,.34,.70)}
+  else if(p.kind==='stove'){worldBox('Iron stove',wx,.42,z,.84,.84,.84,m.metal);worldBox('Stove fire',wx,.42,z-.44,.49,.32,.04,m.window);worldBox('Stove pipe',wx,1.08,z+.15,.22,.70,.22,m.metal);rect(wx,z,.43,.43)}
+  else if(p.kind==='rug'){worldBox('Woven rug',wx,.041,z,2.45,.024,2.20,cloth);for(const side of [-1,1])worldBox('Rug border',wx+side*1.13,.057,z,.09,.014,2.02,m.gold)}
+  else if(p.kind==='crate'){worldBox('Storage crate',wx,.35,z,.83,.70,.78,m.wood);worldBox('Crate band',wx,.52,z-.40,.85,.08,.045,m.beam);rect(wx,z,.42,.39)}
+ }
+ finishAreaBatch(false);
+}
+function showAreaMessage(message,seconds=2.5){areaMessage.textContent=message;areaMessage.hidden=false;areaMessageTime=seconds}
+function switchArea(id,x,z){
+ currentArea=id;areaLock=.75;cancelDash();knockTime=0;attackPending=false;attacking=false;slashFade=0;attackBtn.classList.remove('active');resetSlide();releaseJoystick();
+ player.position.set(x,heightAt(x,z),z);cameraFloor=player.position.y;camera.target.copyFrom(V(x,cameraFloor+1,z));walkDistance=0;
+ const center=id==='forest'?0:id==='village'?villageCenter:cabinDefinitions.find(h=>h.area===id).roomX;
+ sun.position.set(center+14,31,13);resize();
+ areaTitle.textContent=id==='forest'?'I · The Drowned Sanctuary':id==='village'?'II · Wrenwood Village':cabinDefinitions.find(h=>h.area===id).name;
+ actionChest=undefined;doorContext=undefined;
+}
+function nearbyDoor(){
+ if(currentArea==='village'){
+  for(const h of cabinDefinitions)if(Math.hypot(player.position.x-h.x,player.position.z-h.doorZ)<1.12)return h;
+ }else if(currentArea.startsWith('cabin-')){
+  const h=cabinDefinitions.find(h=>h.area===currentArea);
+  if(Math.hypot(player.position.x-h.roomX,player.position.z+2.93)<1.15)return h;
+ }
+ return null;
+}
+function tryAreaInteraction(){
+ const h=nearbyDoor();if(!h)return false;
+ if(currentArea==='village'){
+  if(h.locked&&!h.unlocked&&!hasVillageKey){showAreaMessage('Locked · Village House Key required');return true}
+  if(h.locked&&!h.unlocked){h.unlocked=true;if(h.doorMesh)h.doorMesh.material=villageMats.door;showAreaMessage('Village house unlocked!')}
+  buildRoom(h);switchArea(h.area,h.roomX,-1.77);return true;
+ }
+ switchArea('village',h.x,h.doorZ-.55);return true;
+}
+function updateWorld(dt){
+ areaLock=Math.max(0,areaLock-dt);
+ if(areaMessageTime>0){areaMessageTime=Math.max(0,areaMessageTime-dt);if(!areaMessageTime)areaMessage.hidden=true}
+ if(areaLock>0)return false;
+ if(currentArea==='forest'&&Math.hypot(player.position.x-forestGate.x,player.position.z-forestGate.z)<.85){
+  buildVillage();switchArea('village',villageCenter,-9.85);return true;
+ }
+ if(currentArea==='village'&&Math.hypot(player.position.x-villageGate.x,player.position.z-villageGate.z)<.85){
+  switchArea('forest',13.25,12.55);return true;
+ }
+ return false;
+}
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.6.11',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.7.0',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
@@ -829,6 +1007,7 @@ if(dashFrame){
  const screenX=ax*rX+az*rZ,screenY=ax*fX+az*fZ;
  if(Math.abs(screenX)>Math.abs(screenY))facing=screenX>0?'right':'left';else facing=screenY>0?'up':'down';
 }else resetSlide();
+if(updateWorld(dt)){walking=false;travel=0}
 const floor=heightAt(player.position.x,player.position.z);
 // Keep boots on the terrain; smooth only camera height through the stairs.
 player.position.y=floor;
