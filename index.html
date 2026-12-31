@@ -83,7 +83,7 @@
 @media(max-height:480px){#treasureNotice.recorder-modal .reward-window{min-height:168px;padding:12px 16px;gap:3px}#treasureNotice.recorder-modal .reward-item{min-height:72px}#treasureNotice.recorder-modal .reward-item svg{width:67px;height:67px}.recorder-stack{gap:7px}.recorder-buttons button{padding:8px 12px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.10">v0.7.10</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; K · DRAIN &nbsp; / &nbsp; X / B / Y</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.11">v0.7.11</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; K · DRAIN &nbsp; / &nbsp; X / B / Y</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><button id="bloodDrain" type="button" aria-label="Hold to drain nearby blood and restore health"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3C16 10 7 19 7 25a13 13 0 0 0 26 0C33 19 24 10 20 3Z" fill="#bf394f" stroke="#f8b7b8" stroke-width="1.7"/><path d="M20 17v14M13 24h14" stroke="#ffe2d8" stroke-width="3" stroke-linecap="round"/></svg><span>DRAIN</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -106,6 +106,54 @@ const sun=new B.DirectionalLight('Cold sunlight',V(-.42,-1,-.22),scene);sun.posi
 const shadow=new B.ShadowGenerator(1024,sun);shadow.usePercentageCloserFiltering=true;shadow.filteringQuality=B.ShadowGenerator.QUALITY_MEDIUM;shadow.bias=.0024;shadow.normalBias=.04;shadow.darkness=.08;
 let seed=72401;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}, R=(a,b)=>a+(b-a)*r();
 const s=scene, staticMeshes=[], solids=[], fadeTrees=[];
+// Track only independent scenery groups, rather than fading whole material batches.
+function occluderBounds(mesh){
+ mesh.computeWorldMatrix(true);
+ const b=mesh.getBoundingInfo().boundingBox;
+ return {min:[b.minimumWorld.x,b.minimumWorld.y,b.minimumWorld.z],max:[b.maximumWorld.x,b.maximumWorld.y,b.maximumWorld.z]};
+}
+function registerOccluder(parts){
+ if(!parts.length)return;
+ const bounds=parts.map(mesh=>({mesh,...occluderBounds(mesh)}));
+ fadeTrees.push({parts,bounds,alpha:1});
+}
+function isTallOccluder(b){return b.max[1]-b.min[1]>.60&&b.max[1]>.72}
+function rayHitsBounds(origin,dir,bounds){
+ let near=.035,far=15;
+ for(let i=0;i<3;i++){
+  const lo=bounds.min[i]-.12,hi=bounds.max[i]+.12;
+  if(Math.abs(dir[i])<1e-7){if(origin[i]<lo||origin[i]>hi)return false;continue}
+  const a=(lo-origin[i])/dir[i],b=(hi-origin[i])/dir[i];
+  near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+  if(near>far)return false;
+ }
+ return true;
+}
+function updateOccluders(dt,fX,fZ,rX,rZ){
+ const p=player.position,sin=Math.sin(camera.beta),dir=[-fX*sin,Math.cos(camera.beta),-fZ*sin];
+ const samples=[[p.x,p.y+.72,p.z],[p.x+rX*.21,p.y+1.15,p.z+rZ*.21],[p.x-rX*.21,p.y+.32,p.z-rZ*.21]];
+ for(const group of fadeTrees){
+  const hides=group.bounds.some(b=>b.mesh.isEnabled()&&samples.some(o=>rayHitsBounds(o,dir,b)));
+  const target=hides?.12:1,previous=group.alpha;
+  group.alpha+=(target-group.alpha)*(1-Math.exp(-dt*(hides?28:9)));
+  if(Math.abs(group.alpha-target)<.008)group.alpha=target;
+  if(group.alpha!==previous)for(const mesh of group.parts)mesh.visibility=group.alpha;
+ }
+}
+// Split taller scenery into small spatial batches; keep ground and small decorations efficiently batched.
+function batchScenery(entries,shouldCast){
+ const groups=new Map();
+ for(const {mesh,cast} of entries){
+  const b=occluderBounds(mesh),tall=isTallOccluder(b);
+  const cell=tall?':'+Math.floor((b.min[0]+b.max[0])/5.6)+','+Math.floor((b.min[2]+b.max[2])/5.6):'';
+  const k=mesh.material.uniqueId+':'+cast+':'+tall+cell;
+  if(!groups.has(k))groups.set(k,{meshes:[],cast,tall});groups.get(k).meshes.push(mesh);
+ }
+ for(const {meshes,cast,tall} of groups.values()){
+  const material=meshes[0].material,mesh=meshes.length===1?meshes[0]:B.Mesh.MergeMeshes(meshes,true,true,undefined,false,false);
+  if(mesh){mesh.material=material;mesh.receiveShadows=true;mesh.isPickable=false;if(shouldCast(cast,material))shadow.addShadowCaster(mesh);if(tall)registerOccluder([mesh])}
+ }
+}
 function mat(name,hex,em){const m=new B.StandardMaterial(name,s);m.diffuseColor=B.Color3.FromHexString(hex);m.specularColor=new B.Color3(.045,.05,.042);m.maxSimultaneousLights=4;if(em)m.emissiveColor=B.Color3.FromHexString(em);return m}
 // Tileable procedural material maps. Hand-made noise, mineral veins and moss; no external art assets.
 function fract(t){return t-Math.floor(t)}
@@ -232,7 +280,7 @@ for(let j=0;j<3;j++){let a=j*2.094+R(-.3,.3),rx=x+Math.cos(a)*w*.82,rz=z+Math.si
 // Thick moss caps and plant clusters cling to the upper stone.
 for(let j=0;j<5;j++){let a=R(0,6.28),rx=x+Math.cos(a)*w*R(.25,.55),rz=z+Math.sin(a)*d*R(.25,.55);rock(rx,h-.045,rz,R(.25,.55),R(.08,.17),R(.2,.5),moss)}
 foliage(x,h+.07,z,Math.min(w,d)*.48,17,leaf);
-if(h>1.8){const own=staticMeshes.splice(begin);let by=new Map(),parts=[];for(const {mesh} of own){if(!by.has(mesh.material))by.set(mesh.material,[]);by.get(mesh.material).push(mesh)}for(const [m,list] of by){let merged=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.material=m;merged.receiveShadows=true;shadow.addShadowCaster(merged);parts.push(merged)}}fadeTrees.push({x,z,parts,alpha:1})}}
+if(h>1.8){const own=staticMeshes.splice(begin);let by=new Map(),parts=[];for(const {mesh} of own){if(!by.has(mesh.material))by.set(mesh.material,[]);by.get(mesh.material).push(mesh)}for(const [m,list] of by){let merged=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(merged){merged.material=m;merged.receiveShadows=true;shadow.addShadowCaster(merged);parts.push(merged)}}registerOccluder(parts)}}
 // Each leaf is folded along a vein across the midrib. Different colors and orientations form lush plants.
 function foliage(x,y,z,rad,count,material=leaf){let pos=[],uvs=[],colors=[],inds=[],normals=[];for(let i=0;i<count;i++){let a=R(0,Math.PI*2),distance=R(.08,1)*rad,l=R(.33,.77)*rad+.16,ww=l*R(.53,.86),bx=x+Math.cos(a)*distance,bz=z+Math.sin(a)*distance,by=y+R(-.18,.18)*rad,angle=a+R(-.9,.9),dx=Math.cos(angle),dz=Math.sin(angle),px=-dz,pz=dx,lift=R(-.16,.28)*rad,midY=by+R(.09,.24)*rad;
 let v=[[bx-dx*l*.55,by,bz-dz*l*.55],[bx+px*ww*.51-dx*l*.14,midY-.09,bz+pz*ww*.51-dz*l*.14],[bx+px*ww*.42+dx*l*.24,midY-.06,bz+pz*ww*.42+dz*l*.24],[bx+dx*l*.56,by+lift,bz+dz*l*.56],[bx-px*ww*.42+dx*l*.24,midY-.06,bz-pz*ww*.42+dz*l*.24],[bx-px*ww*.51-dx*l*.14,midY-.10,bz-pz*ww*.51-dz*l*.14],[bx,midY,bz]];let k=pos.length/3,shade=R(.74,1.3);for(let j=0;j<7;j++){pos.push(...v[j]);uvs.push(...[[.5,0],[0,.38],[.08,.74],[.5,1],[.92,.74],[1,.38],[.5,.5]][j]);let t=j===6?shade*1.1:shade;colors.push(t,t,R(.78,1)*t,1)}for(let j=0;j<6;j++)inds.push(k+j,k+(j+1)%6,k+6)}
@@ -244,11 +292,11 @@ for(let i=0;i<110;i++){let x=R(-17,17),z=R(-16,16);if(decorClear(x,z)){let rad=R
 function tree(x,z,h,dead=false,fade=false){const begin=staticMeshes.length;const a=V(x,0,z),b=V(x+R(-.42,.42),h,z+R(-.45,.45)),base=R(.20,.35);branch(a,b,base);circle(x,z,base+.13);
 for(let j=0;j<5;j++){let angle=R(0,6.28),rad=R(.9,1.9),tip=b.add(V(Math.cos(angle)*rad,R(-1.1,.35),Math.sin(angle)*rad));branch(B.Vector3.Lerp(a,b,R(.52,.75)),tip,.105);if(!dead){let m=j%2?leaf:leaf2;foliage(tip.x,tip.y,tip.z,R(1.0,1.6),28,m);foliage(tip.x+.25,tip.y+.32,tip.z-.2,R(.6,1.0),18,m)}}
 if(!dead)foliage(b.x,b.y+.25,b.z,1.25,32,leaf);for(let i=0;i<3;i++){let a2=i*2.1+R(-.2,.2);branch(V(x,.35,z),V(x+Math.cos(a2)*.62,.02,z+Math.sin(a2)*.62),.11)}
-if(fade){const own=staticMeshes.splice(begin), by=new Map();for(const {mesh} of own){let m=mesh.material; if(!by.has(m))by.set(m,[]);by.get(m).push(mesh)}const parts=[];for(const [material,list] of by){let mesh=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;shadow.addShadowCaster(mesh);parts.push(mesh)}}fadeTrees.push({x,z,parts,alpha:1})}}
+if(fade){const own=staticMeshes.splice(begin), by=new Map();for(const {mesh} of own){let m=mesh.material; if(!by.has(m))by.set(m,[]);by.get(m).push(mesh)}const parts=[];for(const [material,list] of by){let mesh=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;shadow.addShadowCaster(mesh);parts.push(mesh)}}registerOccluder(parts)}}
 
 const trees=[[-7,-14],[-11,-12],[-14,-15],[2.1,-14],[6,-14],[12,-14],[15,-11],[-7.5,-10.4],[-12,-7.7],[-15,-6],[.4,-10.8],[-.2,-3.6],[-14,-1],[-15,4],[-14,10],[-10,10],[-8,14],[7,12],[12,11],[15,7],[15,1],[15,-5],[9,7],[12.5,15],[4.5,17],[-2.5,17],[-12,16],[-15.5,15]];
 for(let i=0;i<trees.length;i++){const [x,z]=trees[i];if(inClearing(x,z,.68)||nearMeadowRoute(x,z,.65))continue;tree(x,z,R(3.5,5.5),i%7===3,true);}
-for(let i=0;i<32;i++){let a=i/32*6.28,x=Math.cos(a)*R(18.5,23),z=Math.sin(a)*R(18.5,23);tree(x,z,R(4,7),i%8===3)}
+for(let i=0;i<32;i++){let a=i/32*6.28,x=Math.cos(a)*R(18.5,23),z=Math.sin(a)*R(18.5,23);tree(x,z,R(4,7),i%8===3,true)}
 function blades(x,z,h,m){let o=place(B.MeshBuilder.CreateCylinder('Grass blade',{height:h,diameterTop:0,diameterBottom:.055,tessellation:3},s),x,h/2,z,m,false);o.rotation.z=R(-.38,.38);o.rotation.y=r()*6.28}
 for(let i=0;i<1900;i++){let x=R(-17,17),z=R(-17,17);if(!decorClear(x,z))continue;blades(x,z,R(.13,.51),i%3===0?darkGrass:grass)}
 for(let i=0;i<145;i++){let a=R(0,6.28),x=lake.x+Math.cos(a)*(lake.rx+R(.15,.65)),z=lake.z+Math.sin(a)*(lake.rz+R(.15,.65));blades(x,z,R(.32,.7),darkGrass)}
@@ -264,9 +312,7 @@ let l=new B.PointLight('Torchlight',V(x,y+1.48,z),s);l.diffuse=new B.Color3(1,.5
 torch(-5.5,0,-7.1);torch(-1.65,0,-7.1);torch(-2.65,0,3.95);torch(2,0,3.95);torch(-2.65,topY,12.3);torch(2.05,topY,12.3);
 const glow=new B.GlowLayer('fire halo',s,{mainTextureFixedSize:256});glow.intensity=.46;
 // Static geometry is combined into material batches to keep draw calls modest.
-const groups=new Map();
-for(const {mesh,cast} of staticMeshes){const k=mesh.material.uniqueId+':'+cast;if(!groups.has(k))groups.set(k,{meshes:[],cast});groups.get(k).meshes.push(mesh)}
-for(const {meshes,cast} of groups.values()){let material=meshes[0].material;let mesh=meshes.length===1?meshes[0]:B.Mesh.MergeMeshes(meshes,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;if(cast)shadow.addShadowCaster(mesh)}}
+batchScenery(staticMeshes,cast=>cast);
 // Original HD-2D pixel-art traveler, drawn as compact directional frames in a billboard.
 const player=new B.TransformNode('Wanderer',s);player.position.set(spawn.x,0,spawn.z);
 const actorTexture=new B.DynamicTexture('Traveler pixels',{width:32,height:48},s,false,B.Texture.NEAREST_SAMPLINGMODE);actorTexture.hasAlpha=true;actorTexture.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE);
@@ -498,7 +544,7 @@ function damagePlayer(e){if(invulnerable>0||defeated)return;const dx=player.posi
 renderHealth();
 const enemies=[],gruntFrames=new Map(),splitBodies=[];
 const bloodDrops=[],bloodStains=[],drainParticles=[];
-const drainConfig={radius:3.2,bloodPerHP:4,maxHeal:4,cooldown:.85,stainLifetime:35};
+const drainConfig={radius:3.2,bloodPerPulse:4,maxHeal:.5,cooldown:.85,stainLifetime:35};
 let drainPending=0,drainCooldown=0,padDrainHeld=false,drainScanCooldown=0;
 let drainTouchId=null,drainPointerId=null,drainKeyHeld=false,drainButtonKey=null;
 function drainHeld(){return drainTouchId!==null||drainPointerId!==null||drainKeyHeld||drainButtonKey!==null||padDrainHeld}
@@ -537,8 +583,8 @@ function queueBloodDrain(feedback=true){
  }
  if(!candidates.length){if(feedback)showAreaMessage('No blood nearby',1.3);return false}
  candidates.sort((a,b)=>a.d-b.d);
- const capacity=Math.min(maxHealth-health,drainConfig.maxHeal),selected=candidates.slice(0,capacity*drainConfig.bloodPerHP);
- drainPending=Math.min(capacity,Math.ceil(selected.length/drainConfig.bloodPerHP));
+ const capacity=Math.min(maxHealth-health,drainConfig.maxHeal),selected=candidates.slice(0,drainConfig.bloodPerPulse);
+ drainPending=capacity;
  drainCooldown=drainConfig.cooldown;
  for(const {list,p} of selected){
   const v=p.mesh.position,mesh=B.MeshBuilder.CreateBox('Absorbed blood',{size:.10},s);
@@ -551,7 +597,7 @@ function queueBloodDrain(feedback=true){
 function finishBloodDrain(){
  for(const p of drainParticles)p.mesh.dispose();drainParticles.length=0;
  const restored=Math.min(drainPending,maxHealth-health);drainPending=0;
- if(restored>0&&!defeated){health+=restored;renderHealth();const fraction=['','¼','½','¾','1'][restored];showAreaMessage('+'+fraction+' heart restored',1.5)}
+ if(restored>0&&!defeated){health+=restored;renderHealth();showAreaMessage('+⅛ heart restored',1.5)}
 }
 function updateBloodDrain(dt){
  drainCooldown=Math.max(0,drainCooldown-dt);
@@ -1043,12 +1089,11 @@ const villageMats={
 };
 const builtRooms=new Set(),roomLayouts=new Map();let villageBuilt=false,areaLock=0,areaMessageTime=0,doorContext=null,areaBatch=null;
 function worldBox(name,x,y,z,w,h,d,material,rotationX=0){
- const mesh=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);mesh.position.set(x,y,z);mesh.rotation.x=rotationX;mesh.material=material;mesh.receiveShadows=true;mesh.isPickable=false;if(areaBatch)areaBatch.push(mesh);return mesh;
+ const mesh=B.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);mesh.position.set(x,y,z);mesh.rotation.x=rotationX;mesh.material=material;mesh.receiveShadows=true;mesh.isPickable=false;if(areaBatch)areaBatch.push(mesh);else if(occluderBounds(mesh).max[1]>.72)registerOccluder([mesh]);return mesh;
 }
 function finishAreaBatch(cast){
- const batch=areaBatch;areaBatch=null;const byMaterial=new Map();
- for(const mesh of batch){if(!byMaterial.has(mesh.material))byMaterial.set(mesh.material,[]);byMaterial.get(mesh.material).push(mesh)}
- for(const [material,meshes] of byMaterial){const merged=meshes.length===1?meshes[0]:B.Mesh.MergeMeshes(meshes,true,true,undefined,false,false);if(merged){merged.material=material;merged.receiveShadows=true;merged.isPickable=false;if(cast&&![villageMats.grass,villageMats.path,villageMats.floor,villageMats.floor2].includes(material))shadow.addShadowCaster(merged)}}
+ const batch=areaBatch;areaBatch=null;
+ batchScenery(batch.map(mesh=>({mesh,cast})),(cast,material)=>cast&&![villageMats.grass,villageMats.path,villageMats.floor,villageMats.floor2].includes(material));
 }
 function worldLabel(name,x,y,z,width=2.9){
  const tex=new B.DynamicTexture('Area sign '+name,{width:512,height:112},s,false,B.Texture.NEAREST_SAMPLINGMODE);
@@ -1069,7 +1114,7 @@ function makeGate(x,z,title){
 }
 makeGate(forestGate.x,forestGate.z,'TO THE VILLAGE');
 function buildCabin(h){
- const m=villageMats,roof=h.id%2?m.roof2:m.roof,x=h.x,z=h.z;
+ const m=villageMats,roof=h.id%2?m.roof2:m.roof,x=h.x,z=h.z,begin=areaBatch.length;
  worldBox('Cabin foundation',x,.12,z,4.8,.24,4.25,m.stone);
  worldBox('Cabin walls',x,1.28,z,4.52,2.23,4.0,m.plaster);
  for(const xx of [-2.17,2.17])for(const zz of [-1.96,1.96])worldBox('Timber corner',x+xx,1.28,z+zz,.19,2.21,.19,m.beam);
@@ -1107,6 +1152,11 @@ function buildCabin(h){
  }
  const ridge=worldBox('Loose roof ridge',x+damageSide*1.55,3.51,z,.62,.10,.27,m.rubble);ridge.rotation.z=damageSide*.12;
  rect(x,z,2.3,2.04);
+ const own=areaBatch.splice(begin),by=new Map(),parts=[];
+ for(const mesh of own){if(!by.has(mesh.material))by.set(mesh.material,[]);by.get(mesh.material).push(mesh)}
+ for(const [material,list] of by){const mesh=list.length===1?list[0]:B.Mesh.MergeMeshes(list,true,true,undefined,false,false);if(mesh){mesh.material=material;mesh.receiveShadows=true;mesh.isPickable=false;shadow.addShadowCaster(mesh);parts.push(mesh)}}
+ for(const mesh of [h.doorMesh,h.openLeaf,h.doorKnob,h.lockPlate])if(mesh)parts.push(mesh);
+ registerOccluder(parts);
 }
 function makeVillageUndergrowth(){
  // Hundreds of fixed, low-poly grass tufts in one batched mesh; no random rerolls or collision.
@@ -1234,7 +1284,7 @@ function updateWorld(dt){
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.7.10',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get arrows(){return arrows.length},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length,draining:drainParticles.length}},get drainCooldown(){return drainCooldown},get drainHeld(){return drainHeld()},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving,archer:e.archer}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.7.11',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get arrows(){return arrows.length},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length,draining:drainParticles.length}},get drainCooldown(){return drainCooldown},get drainHeld(){return drainHeld()},get occluders(){return {total:fadeTrees.length,faded:fadeTrees.filter(g=>g.alpha<.99).length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving,archer:e.archer}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0);if(recorderPopup){updateTreasure(dt);s.render();return}const time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
@@ -1270,7 +1320,7 @@ contact.position.set(player.position.x,floor+.04,player.position.z);
 lastWalking=walking;
 cameraFloor+=(floor-cameraFloor)*Math.min(1,dt*20);
 const target=V(player.position.x,cameraFloor+1.0,player.position.z);camera.target.copyFrom(target);
-for(const tree of fadeTrees){const dx=tree.x-player.position.x,dz=tree.z-player.position.z,depth=-(dx*fX+dz*fZ),across=Math.abs(dx*rX+dz*rZ);const near=depth>-.3&&depth<4.4&&across<1.65;tree.alpha+=( (near?.24:1)-tree.alpha)*Math.min(1,dt*12);for(const mesh of tree.parts)mesh.visibility=tree.alpha}
+updateOccluders(dt,fX,fZ,rX,rZ);
 for(let q of torches){q.l.intensity=2.1+.34*Math.sin(time*7+q.phase)+.13*Math.sin(time*15);q.f.scaling.y=.48+.06*Math.sin(time*11+q.phase);q.core.scaling.y=.29+.03*Math.sin(time*9+q.phase)}
 if(frame++%13===0)waterFrame(time);s.render();if(frame===1)loading.style.display='none'});
 } catch(err){console.error(err);loading.innerHTML='Unable to enter the sanctuary.<small></small>';loading.querySelector('small').textContent=err.message||String(err)}
