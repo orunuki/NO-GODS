@@ -4,7 +4,7 @@
 <title>No Gods — The Drowned Sanctuary</title>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#121b17;touch-action:none;color:#e0d9c5}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#121b17;touch-action:none;color:#e0d9c5}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 #hud{position:absolute;inset:0;pointer-events:none;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at center,transparent 57%,rgba(6,11,9,.37) 100%);}
 .brand{font:600 clamp(25px,4vw,42px)/1 Georgia,serif;letter-spacing:.22em;color:#e3dcc7;text-shadow:0 2px 12px #080e0b}
 .version{display:inline-block;margin-top:8px;padding:4px 8px;border:1px solid #d7d1b559;border-radius:4px;background:#101811b8;color:#f0e8cd;font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 1px 3px #000;}
@@ -27,7 +27,7 @@
 #deathScreen{position:absolute;inset:0;z-index:8;background:#101713dd;display:none;place-content:center;text-align:center;gap:18px;font:24px Georgia;color:#e3dcc7;pointer-events:auto}#deathScreen button{padding:12px 24px;background:#43352a;color:#eee0c5;border:1px solid #a99879;border-radius:5px;font:16px Georgia}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.7">v0.6.7</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.6.8">v0.6.8</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; Controller X</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><span>SWING</span></button>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -608,18 +608,62 @@ function updateGameplay(dt,time){
   if(age>.20&&Math.abs(heightAt(player.position.x,player.position.z)-g.y)<=.32&&Math.hypot(player.position.x-g.x,player.position.z-g.z)<gameplay.pickupRadius){g.mesh.dispose();gems.splice(i,1);gemCount+=g.value;gemCountLabel.textContent=String(gemCount)}}
  for(let i=grassBits.length-1;i>=0;i--){const q=grassBits[i];q.life-=dt;if(q.life<=0){q.mesh.dispose();grassBits.splice(i,1);continue}q.vy-=dt*6;q.mesh.position.x+=q.vx*dt;q.mesh.position.y+=q.vy*dt;q.mesh.position.z+=q.vz*dt;q.mesh.rotation.x+=dt*8;q.mesh.rotation.z+=dt*6;q.mesh.scaling.setAll(Math.min(1,q.life*5))}
 }
-attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();queueAttack()});attackBtn.addEventListener('click',e=>{if(e.detail===0)queueAttack()});
+const nativeTouch='ontouchstart' in window || navigator.maxTouchPoints>0;
+function preventGameDefault(e){if(e.cancelable)e.preventDefault()}
+attackBtn.addEventListener('touchstart',e=>{preventGameDefault(e);queueAttack()},{passive:false});
+attackBtn.addEventListener('pointerdown',e=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;preventGameDefault(e);queueAttack()});
+attackBtn.addEventListener('click',e=>{if(e.detail===0)queueAttack()});
 function pollAttackPad(){let held=false;try{for(const p of (navigator.getGamepads?navigator.getGamepads():[])){if(p&&p.buttons&&p.buttons[2]&&p.buttons[2].pressed){held=true;break}}}catch{}if(held&&!padAttackHeld)queueAttack();padAttackHeld=held}
 canvas.addEventListener('pointerdown',()=>canvas.focus({preventScroll:true}));
 const keys=new Set();const keyNames=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(keyNames.includes(k)){keys.add(k);e.preventDefault()}else if(k===' '||k==='spacebar'||k==='j'){e.preventDefault();if(!e.repeat)queueAttack()}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-let pointer=null,joyX=0,joyY=0;
+let pointer=null,touchOwner=null,joyX=0,joyY=0;
 const joystick=document.getElementById('touch'),thumb=document.getElementById('thumb');
-function reset(){keys.clear();pointer=null;joyX=joyY=0;resetSlide();attackPending=false;padAttackHeld=false;thumb.style.transform='translate(-50%,-50%)'}
-window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
-function joystickMove(e){let b=joystick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,max=(b.width-(thumb.getBoundingClientRect?.().width||54))/2,len=Math.hypot(x,y),q=len>max?max/len:1;joyX=x*q/max;joyY=-y*q/max;thumb.style.transform='translate(calc(-50% + '+x*q+'px), calc(-50% + '+y*q+'px))'}
-joystick.addEventListener('pointerdown',e=>{if(pointer!==null)return;pointer=e.pointerId;joystick.setPointerCapture(pointer);joystickMove(e);e.preventDefault()});joystick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)joystickMove(e)});for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(event,e=>{if(e.pointerId===pointer){pointer=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'}});
+function releaseJoystick(){
+ const old=pointer;pointer=null;touchOwner=null;joyX=0;joyY=0;resetSlide();
+ thumb.style.transform='translate(-50%,-50%)';
+ if(old!==null){try{if(joystick.hasPointerCapture?.(old))joystick.releasePointerCapture(old)}catch{}}
+}
+function reset(){keys.clear();releaseJoystick();attackPending=false;padAttackHeld=false}
+for(const event of ['blur','pagehide','pageshow','orientationchange'])window.addEventListener(event,reset);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+document.addEventListener('contextmenu',e=>{preventGameDefault(e);releaseJoystick()},{capture:true});
+document.addEventListener('selectstart',e=>preventGameDefault(e),{capture:true});
+document.addEventListener('dragstart',e=>preventGameDefault(e),{capture:true});
+document.addEventListener('selectionchange',()=>{const sel=document.getSelection?.();if(sel&&!sel.isCollapsed){sel.removeAllRanges();releaseJoystick()}});
+function joystickMove(e){
+ const b=joystick.getBoundingClientRect(),w=thumb.getBoundingClientRect?.().width||54,max=Math.max(1,(b.width-w)/2);
+ const x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,len=Math.hypot(x,y);
+ if(!Number.isFinite(len)){releaseJoystick();return}
+ const q=len>max?max/len:1;joyX=x*q/max;joyY=-y*q/max;
+ thumb.style.transform='translate(calc(-50% + '+x*q+'px), calc(-50% + '+y*q+'px))';
+}
+function findTouch(list,id){if(!list)return null;for(let i=0;i<list.length;i++)if(list[i].identifier===id)return list[i];return null}
+// Native touch ownership prevents iOS selection handles and supports moving while attacking.
+joystick.addEventListener('touchstart',e=>{
+ preventGameDefault(e);if(touchOwner!==null&&findTouch(e.touches,touchOwner))return;
+ releaseJoystick();const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+ touchOwner=t.identifier;joystickMove(t);
+},{passive:false});
+function moveTouch(e){if(touchOwner===null)return;const t=findTouch(e.touches,touchOwner);if(!t){releaseJoystick();return}preventGameDefault(e);joystickMove(t)}
+function endTouch(e){if(touchOwner===null)return;if(findTouch(e.changedTouches,touchOwner)||!findTouch(e.touches,touchOwner)){preventGameDefault(e);releaseJoystick()}}
+window.addEventListener('touchmove',moveTouch,{passive:false,capture:true});
+window.addEventListener('touchend',endTouch,{passive:false,capture:true});
+window.addEventListener('touchcancel',endTouch,{passive:false,capture:true});
+joystick.addEventListener('touchend',endTouch,{passive:false});
+joystick.addEventListener('touchcancel',endTouch,{passive:false});
+joystick.addEventListener('pointerdown',e=>{
+ if(nativeTouch&&e.pointerType==='touch')return;if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(touchOwner!==null||pointer!==null)return;
+ releaseJoystick();pointer=e.pointerId;try{joystick.setPointerCapture?.(pointer)}catch{}
+ preventGameDefault(e);joystickMove(e);
+});
+function movePointer(e){if(pointer===null||e.pointerId!==pointer)return;if(e.pointerType==='mouse'&&e.buttons===0){releaseJoystick();return}preventGameDefault(e);joystickMove(e)}
+function endPointer(e){if(pointer!==null&&e.pointerId===pointer){preventGameDefault(e);releaseJoystick()}}
+joystick.addEventListener('pointermove',movePointer);window.addEventListener('pointermove',movePointer,{passive:false,capture:true});
+for(const event of ['pointerup','pointercancel']){joystick.addEventListener(event,endPointer);window.addEventListener(event,endPointer,{capture:true})}
+joystick.addEventListener('lostpointercapture',e=>{if(e.pointerId===pointer)releaseJoystick()});
 function input(){let x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),y=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
 if(!x&&!y){x=joyX;y=joyY;try{const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;const a=p.axes[0]||0,b=-(p.axes[1]||0);if(Math.hypot(a,b)>.19){x=a;y=b;break}}}catch{}}
 let len=Math.hypot(x,y);if(len<.12)return [0,0];return [x/len,y/len]}
@@ -627,7 +671,7 @@ let walkDistance=0,frame=0,lastWalking=false,cameraFloor=0;
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.6.7',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.6.8',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0),time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 pollAttackPad();let walking=false,travel=0;if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!canStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
