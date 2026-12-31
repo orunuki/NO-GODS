@@ -76,7 +76,7 @@
 @media(max-height:480px){#treasureNotice.recorder-modal .reward-window{min-height:168px;padding:12px 16px;gap:3px}#treasureNotice.recorder-modal .reward-item{min-height:72px}#treasureNotice.recorder-modal .reward-item svg{width:67px;height:67px}.recorder-stack{gap:7px}.recorder-buttons button{padding:8px 12px}}
 </style></head>
 <body><canvas id="view" tabindex="0" aria-label="No Gods exploration game"></canvas>
-<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.6">v0.7.6</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
+<div id="hud"><div><div class="brand">NO GODS</div><div class="where" id="areaTitle">I · The Drowned Sanctuary</div><div id="healthHud" role="img" aria-label="Health: 5 of 5 hearts"></div><div class="version" aria-label="Game version 0.7.7">v0.7.7</div></div><div id="gemHud" aria-label="Collected gems"><span class="gemMark"></span><span id="gemCount">0</span></div><div id="keyHud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="7" cy="7" r="4"/><path d="M10 10L21 21M17 17l3-3M14 14l3-3"/></svg>Village key</div><button id="recorderHud" type="button" hidden aria-label="Open voice recorder">▣ Recorder</button><div class="footer"><span id="hint">WASD / ARROWS · WALK &nbsp; / &nbsp; SPACE · SWING &nbsp; / &nbsp; SHIFT · DASH &nbsp; / &nbsp; X / B</span><span>JEMONEL</span></div></div>
 <div id="touch" role="application" aria-label="Movement joystick"><div id="thumb"></div></div>
 <button id="attack" type="button" aria-label="Swing sword"><svg class="swordIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 29L30 8L35 5L33 11L13 31Z" fill="#d9e1da" stroke="#f5e8bd" stroke-width="1.3"/><path d="M12 28L32 8" stroke="#7d928d" stroke-width="1.5"/><path d="M7 26L16 35" stroke="#c5a56d" stroke-width="3.2" stroke-linecap="round"/><path d="M10 31L5 36" stroke="#6c5140" stroke-width="3.8" stroke-linecap="round"/><path d="M3 36L5 38" stroke="#cfb474" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="chestIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 18V13Q5 7 12 7H28Q35 7 35 13V18M5 18H35V32H5Z" fill="#815328" stroke="#ebcd83" stroke-width="2"/><path d="M12 8V32M28 8V32M5 18H35" stroke="#d2a451" stroke-width="2"/><rect x="17" y="16" width="6" height="8" rx="1" fill="#edcd78"/></svg><svg class="doorIcon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M9 34V6H30V34M13 34V10L25 13V34Z" fill="#8e6940" stroke="#e0cf9e" stroke-width="2"/><circle cx="22" cy="23" r="1.6" fill="#f5de90"/><path d="M4 34H35" stroke="#d9c18b" stroke-width="2"/></svg><span>SWING</span></button><button id="dash" type="button" aria-label="Dash forward"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M4 10h12M4 20h9M4 30h12" stroke="#9fbea5" stroke-width="3" stroke-linecap="round"/><path d="m15 9 11 11-11 11M23 9l11 11-11 11" stroke="#e3f3d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DASH</span></button><div id="treasureNotice" role="status" aria-live="polite" hidden></div><div id="areaMessage" role="status" aria-live="polite" hidden></div>
 <div id="deathScreen">YOU HAVE FALLEN<button type="button" onclick="location.reload()">Try again</button></div><div id="loading">NO GODS<small>Entering the sanctuary…</small></div>
@@ -334,6 +334,15 @@ function heightAt(x,z){if(x>=platform.minX&&x<=platform.maxX&&z>=platform.minZ&&
 function open(x,z){const area=areaBounds(x,z);if(!insideArea(area,x,z)||deepWater(area,x,z))return false;
 for(const o of solids){if(o.r!==undefined){if(Math.hypot(x-o.x,z-o.z)<o.r+radius)return false}else if(Math.abs(x-o.x)<o.hx+radius&&Math.abs(z-o.z)<o.hz+radius)return false}return true}
 function canStep(x,z,fromY){if(!open(x,z))return false;return Math.abs(heightAt(x,z)-fromY)<=.26}
+const actorGap=.88;
+function spacingAllowed(x,z,fromX,fromZ,otherX,otherZ){
+ const next=Math.hypot(x-otherX,z-otherZ);return next>=actorGap||next>Math.hypot(fromX-otherX,fromZ-otherZ)+1e-6;
+}
+function playerCanStep(x,z,fromY){
+ if(!canStep(x,z,fromY))return false;
+ for(const e of enemies)if(!e.dead&&Math.abs(e.y-heightAt(x,z))<.46&&!spacingAllowed(x,z,player.position.x,player.position.z,e.x,e.z))return false;
+ return true;
+}
 // Collision response: choose the closest safe movement vector along a solid's edge.
 // A remembered detour direction prevents alternating left/right on each physics substep.
 const slideMemory={obstacle:null,side:0,clear:0,dx:0,dz:0,escape:0,escapeX:0,escapeZ:0};
@@ -342,7 +351,7 @@ function solidAt(x,z){for(const o of solids){if(o.r!==undefined){if(Math.hypot(x
 function advance(dx,dz){
  const x=player.position.x,z=player.position.z,y=heightAt(x,z),length=Math.hypot(dx,dz);if(length<1e-7)return false;
  const ux=dx/length,uz=dz/length;
- const valid=(vx,vz)=>canStep(x+vx,z+vz,y);
+ const valid=(vx,vz)=>playerCanStep(x+vx,z+vz,y);
  const commit=(vx,vz)=>{player.position.x=x+vx;player.position.z=z+vz;return Math.hypot(vx,vz)>1e-7};
  if(slideMemory.side&&ux*slideMemory.dx+uz*slideMemory.dz<.68)resetSlide();
  slideMemory.dx=ux;slideMemory.dz=uz;
@@ -353,7 +362,7 @@ function advance(dx,dz){
   for(const deg of angles){
    const rad=side*deg*Math.PI/180,c=Math.cos(rad),sn=Math.sin(rad),vx=(ux*c+uz*sn)*length,vz=(uz*c-ux*sn)*length;
    if(!valid(vx,vz))continue;
-   let clear=0,py=y;for(let i=1;i<=8;i++){const px=x+vx*i,pz=z+vz*i;if(!canStep(px,pz,py))break;py=heightAt(px,pz);clear++}
+   let clear=0,py=y;for(let i=1;i<=8;i++){const px=x+vx*i,pz=z+vz*i;if(!playerCanStep(px,pz,py))break;py=heightAt(px,pz);clear++}
    return {side,deg,vx,vz,clear};
   }
   return null;
@@ -363,7 +372,7 @@ function advance(dx,dz){
  if(slideMemory.escape>0){
   const lateral=Math.abs((x-slideMemory.escapeX)*uz-(z-slideMemory.escapeZ)*ux);
   let forwardClear=true,py=y;
-  for(let i=1;i<=6;i++){const px=x+dx*i,pz=z+dz*i;if(!canStep(px,pz,py)){forwardClear=false;break}py=heightAt(px,pz)}
+  for(let i=1;i<=6;i++){const px=x+dx*i,pz=z+dz*i;if(!playerCanStep(px,pz,py)){forwardClear=false;break}py=heightAt(px,pz)}
   if(lateral>.3&&forwardClear)slideMemory.escape=0;
   else{
    const angles=[72,84,90,100,110,120,130,140,150,160,170,180];
@@ -519,11 +528,12 @@ function updateBlood(dt){
   else if(q.age>10){const scale=Math.max(0,(12-q.age)/2);q.mesh.scaling.x=scale;q.mesh.scaling.z=scale}
  }
 }
-function gruntMaterial(dir,frame,hurt=false,attack=0){
- const key=dir+':'+frame+':'+hurt+':'+attack;if(gruntFrames.has(key))return gruntFrames.get(key);
+function gruntMaterial(dir,frame,hurt=false,attack=0,archer=false){
+ const key=dir+':'+frame+':'+hurt+':'+attack+':'+archer;if(gruntFrames.has(key))return gruntFrames.get(key);
  const tex=new B.DynamicTexture('Grunt '+key,{width:28,height:36},s,false,B.Texture.NEAREST_SAMPLINGMODE);tex.hasAlpha=true;tex.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE);const ctx=tex.getContext();
  ctx.clearRect(0,0,28,36);ctx.save();if(dir==='left'){ctx.translate(28,0);ctx.scale(-1,1)}
  const pal=hurt?{outline:'#4a2220',dark:'#8c4334',skin:'#d19a8b',armor:'#bd7772',shine:'#efbcab',cloth:'#ab5943',boot:'#63302b',eyes:'#fff1c8'}:{outline:'#111b19',dark:'#2d3932',skin:'#899479',armor:'#596760',shine:'#a8b0a0',cloth:'#83543b',boot:'#252822',eyes:'#efc57d'};
+ if(archer&&!hurt){pal.armor='#466b50';pal.cloth='#a28c55';pal.shine='#b4c89a'}
  const stride=frame===0?0:Math.sin(frame*Math.PI/4),bob=Math.round(Math.abs(stride)),f=Math.round(stride*2); 
  const pp=(x,y,w,h,c)=>{ctx.fillStyle=pal[c];ctx.fillRect(x,y-bob,w,h)};
  // squat helmet, scarred eyes, broad shoulders, torn rust-red waist cloth and heavy boots
@@ -535,7 +545,12 @@ function gruntMaterial(dir,frame,hurt=false,attack=0){
  pp(9,23,10,7,'outline');pp(10,23,8,3,'cloth');pp(10,26,7,2,'dark');pp(11,27,6,2,'cloth');
  pp(8,28,5,5+f,'dark');pp(15,28,5,5-f,'dark');pp(7,32+f,6,2,'boot');pp(15,32-f,6,2,'boot');
  // A crooked little axe is ornamental for now, distinguishing these grunts from travelers.
- if(attack){ctx.save();ctx.translate(21,19-bob);ctx.rotate(attack===1?-2.1:attack===2?-.9:1.1);ctx.fillStyle=pal.outline;ctx.fillRect(-1,-10,3,15);ctx.fillStyle=pal.armor;ctx.fillRect(-4,-12,8,5);ctx.fillStyle=pal.shine;ctx.fillRect(-4,-12,7,2);ctx.restore();if(attack===3){ctx.strokeStyle='#e7d7ad';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(18,18,9,-1.1,1.1);ctx.stroke();}}else if(dir!=='up'){pp(23,17,2,9,'outline');pp(22,16,4,2,'armor');pp(23,15,3,2,'shine')}
+ if(archer){
+  // Distinct curved wooden bow, taut string and a visible nocked arrow while aiming.
+  ctx.strokeStyle='#ba9460';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(22,9-bob);ctx.quadraticCurveTo(29,18-bob,22,29-bob);ctx.stroke();
+  ctx.strokeStyle='#e4d9b2';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(22,9-bob);ctx.lineTo(attack?18:22,19-bob);ctx.lineTo(22,29-bob);ctx.stroke();
+  if(attack){ctx.strokeStyle='#efe1a6';ctx.beginPath();ctx.moveTo(15,19-bob);ctx.lineTo(27,19-bob);ctx.stroke();pp(25,18,2,3,'shine')}
+ }else if(attack){ctx.save();ctx.translate(21,19-bob);ctx.rotate(attack===1?-2.1:attack===2?-.9:1.1);ctx.fillStyle=pal.outline;ctx.fillRect(-1,-10,3,15);ctx.fillStyle=pal.armor;ctx.fillRect(-4,-12,8,5);ctx.fillStyle=pal.shine;ctx.fillRect(-4,-12,7,2);ctx.restore();if(attack===3){ctx.strokeStyle='#e7d7ad';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(18,18,9,-1.1,1.1);ctx.stroke();}}else if(dir!=='up'){pp(23,17,2,9,'outline');pp(22,16,4,2,'armor');pp(23,15,3,2,'shine')}
  ctx.restore();tex.update();
  const material=new B.StandardMaterial('Grunt sprite '+key,s);material.diffuseTexture=tex;material.useAlphaFromDiffuseTexture=true;material.disableLighting=true;material.diffuseColor=B.Color3.Black();material.emissiveTexture=tex;material.emissiveColor=B.Color3.White();material.specularColor=B.Color3.Black();material.backFaceCulling=false;material.transparencyMode=B.Material.MATERIAL_ALPHATEST;material.alphaCutOff=.35;
  gruntFrames.set(key,material);return material;
@@ -709,12 +724,36 @@ const gruntSpawns=[[-1.85,.1],[1.9,-1.1],[.85,1.65]];
 function spawnGrunt(c,offset,id){let x=c.x+offset[0],z=c.z+offset[1];if(!open(x,z)){let found=false;for(const [dx,dz] of [[.4,.3],[-.4,.3],[.6,-.3],[-.6,-.4],[0,.7]])if(open(x+dx,z+dz)){x+=dx;z+=dz;found=true;break}if(!found)return}
  const y=heightAt(x,z),sprite=B.MeshBuilder.CreatePlane('Grunt '+id,{width:.79,height:1.10,sideOrientation:B.Mesh.DOUBLESIDE},s);sprite.billboardMode=B.Mesh.BILLBOARDMODE_ALL;sprite.material=gruntMaterial('down',0);sprite.position.set(x,y+.745,z);sprite.isPickable=false;
  const contactShadow=B.MeshBuilder.CreateDisc('Grunt contact '+id,{radius:.26,tessellation:18,sideOrientation:B.Mesh.DOUBLESIDE},s);contactShadow.rotation.x=Math.PI/2;contactShadow.scaling.set(1,.62,1);contactShadow.material=shadowMat;contactShadow.position.set(x,y+.052,z);contactShadow.isPickable=false;
- enemies.push({id,x,z,y,homeX:x,homeZ:z,sprite,contactShadow,hp:4,dead:false,dir:'down',moving:false,hurt:0,walk:0,phase:id*1.77,aggro:false});
+ const e={id,x,z,y,homeX:x,homeZ:z,sprite,contactShadow,hp:4,dead:false,dir:'down',moving:false,hurt:0,walk:0,phase:id*1.77,aggro:false,archer:false};enemies.push(e);return e;
 }
-clearings.forEach((c,i)=>gruntSpawns.forEach((offset,j)=>spawnGrunt(c,offset,i*3+j)));
+clearings.forEach((c,i)=>{
+ const group=gruntSpawns.map((offset,j)=>spawnGrunt(c,offset,i*3+j)).filter(Boolean);
+ // Always assign exactly one bow user to the actual spawned group.
+ if(group.length){const archer=group[group.length-1];archer.archer=true;archer.sprite.material=gruntMaterial('down',0,false,0,true)}
+});
+const arrows=[],arrowMaterial=mat('Archer arrows','#bca172','#37290e');
+function fireArrow(e,dx,dz){
+ const len=Math.hypot(dx,dz);if(len<1e-6)return false;
+ const ux=dx/len,uz=dz/len,mesh=B.MeshBuilder.CreateBox('Enemy arrow',{width:.052,height:.052,depth:.44},s);
+ mesh.material=arrowMaterial;mesh.isPickable=false;mesh.rotation.y=Math.atan2(ux,uz);mesh.position.set(e.x+ux*.32,e.y+.65,e.z+uz*.32);
+ arrows.push({mesh,vx:ux*7.4,vz:uz*7.4,y:e.y,age:0,sourceX:e.x,sourceZ:e.z});return true;
+}
+function updateArrows(dt){
+ for(let i=arrows.length-1;i>=0;i--){
+  const a=arrows[i];a.age+=dt;let done=a.age>1.15;
+  const steps=Math.max(1,Math.ceil(Math.hypot(a.vx,a.vz)*dt/.075));
+  for(let j=0;j<steps&&!done;j++){
+   const x=a.mesh.position.x+a.vx*dt/steps,z=a.mesh.position.z+a.vz*dt/steps;
+   if(!open(x,z)||Math.abs(heightAt(x,z)-a.y)>.34){done=true;break}
+   a.mesh.position.x=x;a.mesh.position.z=z;
+   if(Math.abs(player.position.y-a.y)<.40&&Math.hypot(player.position.x-x,player.position.z-z)<.38){damagePlayer({x:a.sourceX,z:a.sourceZ});done=true}
+  }
+  if(done){a.mesh.dispose();arrows.splice(i,1)}
+ }
+}
 function enemyCanMove(e,x,z){if(!canStep(x,z,e.y))return false;
- for(const o of enemies){if(o!==e&&!o.dead&&Math.hypot(x-o.x,z-o.z)<.54)return false}
- if(Math.hypot(x-player.position.x,z-player.position.z)<.68&&Math.abs(e.y-heightAt(player.position.x,player.position.z))<.5)return false;return true}
+ for(const o of enemies){if(o!==e&&!o.dead&&Math.abs(o.y-heightAt(x,z))<.46&&!spacingAllowed(x,z,e.x,e.z,o.x,o.z))return false}
+ if(Math.abs(e.y-heightAt(player.position.x,player.position.z))<.46&&!spacingAllowed(x,z,e.x,e.z,player.position.x,player.position.z))return false;return true}
 function moveGrunt(e,dx,dz){const len=Math.hypot(dx,dz);if(len<1e-6)return false;
  for(const k of [0,.55,-.55,1.10,-1.10,1.57,-1.57]){const a=Math.cos(k),b=Math.sin(k),vx=dx*a+dz*b,vz=dz*a-dx*b;
   if(!enemyCanMove(e,e.x+vx,e.z+vz))continue;e.x+=vx;e.z+=vz;e.y=heightAt(e.x,e.z);if(Math.abs(vx)>Math.abs(vz)*1.2)e.dir=vx>0?'right':'left';else if(Math.abs(vz)>Math.abs(vx)*1.2)e.dir=vz>0?'up':'down';return true}
@@ -728,11 +767,21 @@ function updateGrunts(dt,time){invulnerable=Math.max(0,invulnerable-dt);for(cons
  else{
   const tx=e.aggro?player.position.x:e.homeX+Math.cos(time*.55+e.phase)*.95,tz=e.aggro?player.position.z:e.homeZ+Math.sin(time*.55+e.phase)*.85;
   const dx=tx-e.x,dz=tz-e.z,len=Math.hypot(dx,dz),max=e.aggro?1.75:.8;
-  if(e.aggro&&d<.90){e.moving=false;if(e.attackCooldown<=0&&clearSwingPath(e.x,e.z,player.position.x,player.position.z,e.y)){e.windup=(e.windup||0)+dt;if(e.windup>=.30){const y=heightAt(player.position.x,player.position.z);const clash=attacking&&sweepContains(-px,-pz,d,gameplay.sweepStart,gameplay.sweepEnd)&&clearSwingPath(player.position.x,player.position.z,e.x,e.z,y);if(clash){hitGrunts(player.position.x,player.position.z,y,gameplay.sweepStart,gameplay.sweepEnd);e.strike=0;}else{damagePlayer(e);e.strike=.24;}e.attackCooldown=1.25;e.windup=0;}}if(Math.abs(px)>Math.abs(pz))e.dir=px>0?'right':'left';else e.dir=pz>0?'up':'down'}
+  if(e.aggro&&e.archer){
+   const clear=clearSwingPath(e.x,e.z,player.position.x,player.position.z,e.y),safe=Math.max(.001,d);
+   e.moving=false;
+   if(d<2.55){e.moving=moveGrunt(e,-px/safe*1.48*dt,-pz/safe*1.48*dt);if(e.moving)e.windup=0}
+   if(!e.moving&&d<=5.75&&clear){
+    if(e.attackCooldown<=0){e.windup=(e.windup||0)+dt;if(e.windup>=.58){fireArrow(e,px,pz);e.windup=0;e.strike=.24;e.attackCooldown=1.85}}
+    else e.windup=0;
+   }else if(d>=2.55&&(d>5.35||(!clear&&!e.moving))){e.windup=0;e.moving=moveGrunt(e,px/safe*1.30*dt,pz/safe*1.30*dt)}
+   if(!e.moving){if(Math.abs(px)>Math.abs(pz))e.dir=px>0?'right':'left';else e.dir=pz>0?'up':'down'}
+  }
+  else if(e.aggro&&d<1.06){e.moving=false;if(e.attackCooldown<=0&&clearSwingPath(e.x,e.z,player.position.x,player.position.z,e.y)){e.windup=(e.windup||0)+dt;if(e.windup>=.30){const y=heightAt(player.position.x,player.position.z);const clash=attacking&&sweepContains(-px,-pz,d,gameplay.sweepStart,gameplay.sweepEnd)&&clearSwingPath(player.position.x,player.position.z,e.x,e.z,y);if(clash){hitGrunts(player.position.x,player.position.z,y,gameplay.sweepStart,gameplay.sweepEnd);e.strike=0;}else{damagePlayer(e);e.strike=.24;}e.attackCooldown=1.25;e.windup=0;}}if(Math.abs(px)>Math.abs(pz))e.dir=px>0?'right':'left';else e.dir=pz>0?'up':'down'}
   else {e.windup=0;e.moving=len>.1&&moveGrunt(e,dx/len*Math.min(len,max*dt),dz/len*Math.min(len,max*dt));}
  }
  e.walkBlend=(e.walkBlend||0)+((e.moving?1:0)-(e.walkBlend||0))*(1-Math.exp(-dt*12));if(e.moving)e.walk+=dt*(e.aggro?15:10);else if(e.walkBlend<.05)e.walk=0;
- const attackPose=e.hurt>0?0:e.strike>0?3:e.windup>0?(e.windup<.17?1:2):0;const material=gruntMaterial(e.dir,e.hurt>0||attackPose?0:Math.floor(e.walk)%8,e.hurt>0,attackPose);if(e.sprite.material!==material)e.sprite.material=material;
+ const attackPose=e.hurt>0?0:e.strike>0?3:e.windup>0?(e.windup<.17?1:2):0;const material=gruntMaterial(e.dir,e.hurt>0||attackPose?0:Math.floor(e.walk)%8,e.hurt>0,attackPose,e.archer);if(e.sprite.material!==material)e.sprite.material=material;
  e.sprite.scaling.y=1-Math.min(.12,(e.windup||0)*.4)+(e.strike>0?.08*Math.sin(e.strike/.24*Math.PI):0);e.sprite.position.set(e.x,e.y+.745+Math.abs(Math.sin(e.walk*Math.PI/4))*.035*e.walkBlend,e.z);e.contactShadow.position.set(e.x,e.y+.052,e.z);
 }}
 function hitGrunts(x,z,y,from,to){for(const e of enemies){if(e.dead||e.lastHitSwing===swingCount||Math.abs(e.y-y)>.35)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);
@@ -823,7 +872,7 @@ function stepDash(dt){
  for(let i=0;i<steps;i++){
   const nx=player.position.x+dashX*distance/steps,nz=player.position.z+dashZ*distance/steps;
   // No automatic sideways detours: a dash stops against walls, water or cliffs.
-  if(!canStep(nx,nz,heightAt(player.position.x,player.position.z))){dashTime=0;break}
+  if(!playerCanStep(nx,nz,heightAt(player.position.x,player.position.z))){dashTime=0;break}
   player.position.x=nx;player.position.z=nz;moved+=distance/steps;
  }
  dashTime=Math.max(0,dashTime-t);return moved;
@@ -1109,7 +1158,7 @@ function updateWorld(dt){
 function waterFrame(t){wc.fillStyle='#172e2b';wc.fillRect(0,0,256,256);for(let i=0;i<32;i++){let y=(i*9+t*2.4)%256;wc.strokeStyle=i%3===0?'rgba(170,207,186,.30)':'rgba(93,145,120,.20)';wc.lineWidth=i%3===0?1.2:.6;wc.beginPath();for(let x=0;x<=256;x+=5){let yy=y+Math.sin(x*.058+t*.8+i)*2.6;if(x===0)wc.moveTo(x,yy);else wc.lineTo(x,yy)}wc.stroke()}ripple.update()}
 waterFrame(0);
 // Read-only position and map diagnostics for development tests, not player UI.
-window.noGods={version:'0.7.6',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving}))},get clearings(){return clearings.map(c=>({...c}))}};
+window.noGods={version:'0.7.7',get position(){return {x:player.position.x,y:player.position.y,z:player.position.z}},heightAt,open,get walking(){return lastWalking},get dashing(){return dashTime>0},get dashCooldown(){return dashCooldown},get joystick(){return {x:joyX,y:joyY,touchActive:touchOwner!==null,pointerActive:pointer!==null}},get attacking(){return attacking},get swings(){return swingCount},get health(){return health},get gemCount(){return gemCount},get droppedGems(){return gems.map(g=>({x:g.x,z:g.z,y:g.y,value:g.value}))},get grass(){return grassPatches.map(p=>({id:p.id,x:p.x,z:p.z,y:p.y,cut:p.cut,chance:p.chance}))},get area(){return currentArea},get cabins(){return cabinDefinitions.map(({id,name,x,z,roomX,area,locked,unlocked})=>({id,name,x,z,roomX,area,locked:!!locked,unlocked:!!unlocked}))},get interiorLayouts(){return Array.from(roomLayouts.entries()).map(([id,layout])=>({id,layout:layout.map(p=>({...p}))}))},get hasRecorder(){return hasRecorder},get recorderOpen(){return recorderPopup},get hasVillageKey(){return hasVillageKey},get treasureChests(){return treasureChests.map(c=>({id:c.id,name:c.name,x:c.x,y:c.y,z:c.z,opened:c.opened,reward:c.reward,amount:c.amount}))},get arrows(){return arrows.length},get splitPieces(){return splitBodies.length},get bloodEffects(){return {drops:bloodDrops.length,stains:bloodStains.length}},get enemies(){return enemies.map(e=>({id:e.id,x:e.x,z:e.z,y:e.y,hp:e.hp,dead:e.dead,aggro:e.aggro,moving:e.moving,archer:e.archer}))},get clearings(){return clearings.map(c=>({...c}))}};
 engine.runRenderLoop(()=>{if(defeated){s.render();return;}const dt=Math.min(.05,engine.getDeltaTime()/1000||0);if(recorderPopup){updateTreasure(dt);s.render();return}const time=performance.now()/1000,[x,y]=input();
 const fX=-Math.cos(camera.alpha), fZ=-Math.sin(camera.alpha), rX=fZ,rZ=-fX;
 dashCooldown=Math.max(0,dashCooldown-dt);pollAttackPad();
@@ -1121,7 +1170,7 @@ if(dashFrame){
  travel=stepDash(dt);walking=travel>1e-6;
  const screenX=dashX*rX+dashZ*rZ,screenY=dashX*fX+dashZ*fZ;
  facing=Math.abs(screenX)>Math.abs(screenY)?(screenX>0?'right':'left'):(screenY>0?'up':'down');
-}else if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!canStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
+}else if(knockTime>0){const t=Math.min(dt,knockTime),dist=5.5*(knockTime/.20)*t,steps=Math.max(1,Math.ceil(dist/.06));for(let i=0;i<steps;i++){const nx=player.position.x+knockX*dist/steps,nz=player.position.z+knockZ*dist/steps;if(!playerCanStep(nx,nz,heightAt(player.position.x,player.position.z)))break;player.position.x=nx;player.position.z=nz;}knockTime=Math.max(0,knockTime-dt);}else if(x||y){const dx=rX*x+fX*y,dz=rZ*x+fZ*y,bx=player.position.x,bz=player.position.z;
  const steps=Math.max(1,Math.ceil(walkSpeed*dt/.06));for(let i=0;i<steps;i++)advance(dx*walkSpeed*dt/steps,dz*walkSpeed*dt/steps);
  travel=Math.hypot(player.position.x-bx,player.position.z-bz);walking=travel>1e-6;
  // Match the sprite and sword handling to the actual direction of motion.
@@ -1135,7 +1184,7 @@ const floor=heightAt(player.position.x,player.position.z);
 // Keep boots on the terrain; smooth only camera height through the stairs.
 player.position.y=floor;
 walkDistance=walking?(walkDistance+travel)%strideLength:0;
-updateGameplay(dt,time);updateGrunts(dt,time);updateSplitBodies(dt);updateBlood(dt);updateTreasure(dt);
+updateGameplay(dt,time);updateGrunts(dt,time);updateArrows(dt);updateSplitBodies(dt);updateBlood(dt);updateTreasure(dt);
 dashBtn.classList.toggle('active',dashTime>0);
 dashBtn.classList.toggle('cooling',dashCooldown>0);
 const pose=dashFrame&&walking?2:walking?Math.min(gait.length-1,Math.floor(walkDistance/strideLength*gait.length)):-1;
